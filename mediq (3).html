@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#3b6fd4"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="MedIQ"/>
+<meta name="description" content="MedIQ — ваш медицинский интеллект. Анализы, AI-интерпретация, медпортфолио."/>
+<link rel="manifest" id="mf"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>MedIQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap');
+:root{
+  --bg:#f0f4f8;--bg2:#e8edf5;--surf:#fff;--alt:#f8fafd;--brd:#dde6f2;--brdh:#b3c6e0;
+  --acc:#3b6fd4;--acc2:#7c3aed;--acc3:#0d9488;
+  --dan:#dc3545;--wrn:#e67e22;--saf:#1a9b6c;
+  --txt:#0d1b2a;--mut:#607899;--dim:#99b0c8;
+  --sh:0 1px 8px rgba(15,30,60,.07);--shm:0 4px 18px rgba(15,30,60,.10);
+  --hdr:rgba(255,255,255,.92);--inp:#f5f8fd;--chip:#eaeef6;--cht:#526a88;
+  --tab:#fff;--tabbg:#eaeff8;--safeB:env(safe-area-inset-bottom,0px);
+}
+.dk{
+  --bg:#080d18;--bg2:#0c1220;--surf:#111827;--alt:#0f1622;--brd:#1b2a40;--brdh:#2c4060;
+  --acc:#4f9cf5;--acc2:#a78bfa;--acc3:#2dd4bf;
+  --dan:#f87171;--wrn:#fbbf24;--saf:#4ade80;
+  --txt:#e8f0fe;--mut:#5a7a9e;--dim:#334d6a;
+  --sh:0 1px 8px rgba(0,0,0,.3);--shm:0 4px 18px rgba(0,0,0,.35);
+  --hdr:rgba(8,13,24,.92);--inp:#0c1220;--chip:#1b2a40;--cht:#6a8aaa;
+  --tab:#141d2e;--tabbg:#0c1220;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'Nunito',sans-serif;color:var(--txt);transition:background .25s,color .25s}
+#app{height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(68px + var(--safeB))}
+.scr::-webkit-scrollbar{display:none}
+/* Header */
+.hdr{position:sticky;top:0;z-index:100;height:56px;background:var(--hdr);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--brd);display:flex;align-items:center;padding:0 16px;justify-content:space-between;flex-shrink:0}
+.hdr-l,.hdr-r{display:flex;align-items:center;gap:8px}
+.logo{font-weight:900;font-size:18px;color:var(--acc);letter-spacing:-.3px}
+.sub{color:var(--mut);font-size:12px;font-weight:500}
+.ibtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--brd);background:var(--surf);color:var(--mut);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s}
+/* Bottom nav */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:var(--surf);border-top:1px solid var(--brd);padding:8px 0;padding-bottom:calc(8px + var(--safeB));display:grid;grid-template-columns:repeat(4,1fr)}
+.ni{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;cursor:pointer;border:none;background:transparent;color:var(--mut);font-family:'Nunito',sans-serif;font-size:10px;font-weight:600;transition:color .2s}
+.ni.on{color:var(--acc)}
+.ni-ic{font-size:20px;line-height:1}
+/* Cards */
+.card{background:var(--surf);border:1px solid var(--brd);border-radius:18px;box-shadow:var(--sh)}
+.card2{background:var(--alt);border:1px solid var(--brd);border-radius:14px}
+/* Inputs */
+input,select,textarea{font-family:'Nunito',sans-serif;background:var(--inp);color:var(--txt);border:1.5px solid var(--brd);border-radius:10px;padding:10px 14px;font-size:15px;outline:none;width:100%;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+textarea{resize:vertical}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23607899' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+/* Buttons */
+.btn{padding:13px 20px;border-radius:12px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.bp{background:var(--acc);color:#fff;box-shadow:0 4px 16px color-mix(in srgb,var(--acc) 35%,transparent)}
+.bg{background:transparent;color:var(--mut);border:1px solid var(--brd)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.bw{width:100%}
+/* Badges */
+.bdg{font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 8px;border-radius:99px;font-weight:700;white-space:nowrap;display:inline-block}
+.mn{font-family:'JetBrains Mono',monospace}
+/* Tabs */
+.tabs{display:flex;gap:3px;background:var(--tabbg);border-radius:14px;padding:4px;border:1px solid var(--brd)}
+.tb{flex:1;padding:9px 6px;border-radius:10px;border:none;font-family:'Nunito',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:all .2s;background:transparent;color:var(--mut)}
+.tb.on{background:var(--tab);color:var(--acc);border:1px solid var(--brd);box-shadow:var(--sh)}
+/* Risk bar */
+.rbw{padding:8px 0 4px}
+.rbt{position:relative;height:8px;background:var(--bg2);border-radius:99px}
+.rbn{position:absolute;left:15%;width:70%;height:100%;border-radius:99px;background:color-mix(in srgb,var(--saf) 22%,transparent)}
+.rbd{position:absolute;top:-3px;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;border:2px solid var(--surf)}
+.rbl{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:4px;font-family:'JetBrains Mono',monospace}
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{opacity:0;transform:scale(.93)}100%{opacity:1;transform:scale(1)}}
+.fu{animation:fadeUp .35s ease both}
+.po{animation:pop .3s ease both}
+/* Label */
+.lbl{font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px;display:block}
+.req{color:var(--dan)}
+/* Notices */
+.nt{padding:11px 14px;border-radius:11px;font-size:13px;line-height:1.6}
+.ni2{background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 20%,transparent)}
+.nw{background:color-mix(in srgb,var(--wrn) 8%,transparent);border:1px solid color-mix(in srgb,var(--wrn) 20%,transparent);color:var(--mut)}
+.nok{background:color-mix(in srgb,var(--saf) 8%,transparent);border:1px solid color-mix(in srgb,var(--saf) 25%,transparent);color:var(--saf);font-weight:600}
+.ner{background:color-mix(in srgb,var(--dan) 8%,transparent);border:1px solid color-mix(in srgb,var(--dan) 25%,transparent);color:var(--dan)}
+/* Overlay/Modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:500;display:flex;align-items:flex-end}
+.mdl{width:100%;max-height:92dvh;background:var(--surf);border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;animation:pop .3s ease}
+.mh{padding:16px 20px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.mb{flex:1;overflow-y:auto;padding:16px 20px 20px}
+.han{width:36px;height:4px;background:var(--brd);border-radius:99px;margin:10px auto 0}
+/* Spinner */
+.sp{width:32px;height:32px;border:3px solid color-mix(in srgb,var(--acc) 20%,transparent);border-top:3px solid var(--acc);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+/* Upload zone */
+.uz{padding:28px 20px;border-radius:16px;cursor:pointer;text-align:center;border:2px dashed var(--brd);background:var(--alt);transition:all .2s;user-select:none;-webkit-user-select:none}
+.uz.dg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
+/* Empty */
+.empty{text-align:center;padding:50px 20px;color:var(--mut)}
+/* Grid */
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:480px){.pgrid{grid-template-columns:repeat(3,1fr)}}
+/* Form */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* Priority */
+.pri{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:11px;margin-bottom:8px;background:color-mix(in srgb,var(--dan) 6%,transparent);border:1px solid color-mix(in srgb,var(--dan) 18%,transparent)}
+.rec{display:flex;gap:10px;padding:10px 13px;border-radius:11px;margin-bottom:8px;background:color-mix(in srgb,var(--saf) 6%,transparent);border:1px solid color-mix(in srgb,var(--saf) 18%,transparent)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ═══════════════════════════════════════════════════════
+// PWA MANIFEST + SERVICE WORKER
+// ═══════════════════════════════════════════════════════
+(()=>{
+  const m={name:"MedIQ — Медицинский интеллект",short_name:"MedIQ",description:"Лабораторные анализы, AI-интерпретация, медицинский репорт",start_url:"./",display:"standalone",background_color:"#f0f4f8",theme_color:"#3b6fd4",orientation:"portrait-primary",
+    icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%233b6fd4'/%3E%3Ctext x='96' y='132' font-size='110' text-anchor='middle'%3E🧬%3C/text%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml"},{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%233b6fd4'/%3E%3Ctext x='256' y='360' font-size='300' text-anchor='middle'%3E🧬%3C/text%3E%3C/svg%3E",sizes:"512x512",type:"image/svg+xml"}]};
+  const b=new Blob([JSON.stringify(m)],{type:"application/json"});
+  document.getElementById("mf").href=URL.createObjectURL(b);
+  if("serviceWorker" in navigator){
+    const sw=`const C="mediq-v3";self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.add("./")).catch(()=>{})));self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k))))));self.addEventListener("fetch",e=>{const u=e.request.url;if(u.includes("anthropic.com")||u.includes("googleapis.com")||u.includes("/api/")||u.includes("netlify/functions")||u.includes("supabase.co")||u.includes("cdn.jsdelivr"))return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match("./"))))});`;
+    navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:"application/javascript"}))).catch(()=>{});
+  }
+})();
+
+// ═══════════════════════════════════════════════════════
+// CLINICAL REFERENCE DATA
+// Sources: WHO Lab Reference Intervals, CIS clinical protocols
+// ═══════════════════════════════════════════════════════
+const P = {
+  oac:{id:"oac",n:"ОАК",fn:"Общий анализ крови",ic:"🩸",cl:"#dc3545",ds:"Лейкоцитарная формула, эритроциты, тромбоциты, СОЭ",
+    pm:[
+      {id:"hgb",n:"Гемоглобин (HGB)",u:"г/л",rm:[130,170],rf:[120,155],al:["гемоглобин","hemoglobin","hgb","hb"],lo:"Анемия: железодефицитная, B12/фолатная, гемолитическая, апластическая. Оцените MCV, MCH.",hi:"Эритроцитоз: эритремия, дыхательная недостаточность, обезвоживание, высокогорье.",nm:"Гемоглобин в пределах нормы."},
+      {id:"rbc",n:"Эритроциты (RBC)",u:"×10¹²/л",rm:[4.0,5.6],rf:[3.8,5.2],al:["эритроциты","rbc"],lo:"Эритропения: анемии, гипергидратация.",hi:"Эритроцитоз: полицитемия, вторичный (гипоксия, обезвоживание).",nm:"Эритроциты в норме."},
+      {id:"mcv",n:"MCV (ср. объём)",u:"фл",rm:[80,100],rf:[80,100],al:["mcv","средний объём"],lo:"Микроцитоз: железодефицит, талассемия.",hi:"Макроцитоз: дефицит B12/фолата, гипотиреоз, алкоголизм.",nm:"MCV в норме."},
+      {id:"mch",n:"MCH (ср. содержание Hb)",u:"пг",rm:[26,34],rf:[26,34],al:["mch"],lo:"Гипохромия: железодефицитная анемия.",hi:"Гиперхромия: B12/фолатная анемия, наследственный сфероцитоз.",nm:"MCH в норме."},
+      {id:"wbc",n:"Лейкоциты (WBC)",u:"×10⁹/л",rm:[4.0,9.0],rf:[4.0,9.0],al:["лейкоциты","wbc","лейк","white blood"],lo:"Лейкопения: вирусные инфекции, цитостатики, апластическая анемия, СКВ.",hi:"Лейкоцитоз: бактериальная инфекция, воспаление, лейкозы, кортикостероиды.",nm:"Лейкоциты в норме."},
+      {id:"neut",n:"Нейтрофилы",u:"%",rm:[47,72],rf:[47,72],al:["нейтрофилы","neut","нейт"],lo:"Нейтропения: вирусные инфекции, агранулоцитоз, цитостатики.",hi:"Нейтрофилёз: бактериальные инфекции, воспаление, стресс.",nm:"Нейтрофилы в норме."},
+      {id:"lymph",n:"Лимфоциты",u:"%",rm:[19,37],rf:[19,37],al:["лимфоциты","lymph","лимф"],lo:"Лимфопения: ВИЧ, кортикостероиды, лучевая терапия, сепсис.",hi:"Лимфоцитоз: вирусные инфекции (ЭБВ, ЦМВ), хронический лимфолейкоз.",nm:"Лимфоциты в норме."},
+      {id:"mono",n:"Моноциты",u:"%",rm:[3,11],rf:[3,11],al:["моноциты","mono"],lo:"Апластическая анемия, кортикостероиды.",hi:"Хронические инфекции (ТБ, бруцеллёз), ВЗК, миелопролиферативные заболевания.",nm:"Моноциты в норме."},
+      {id:"eos",n:"Эозинофилы",u:"%",rm:[1,5],rf:[1,5],al:["эозинофилы","eos","эоз"],lo:"Острые инфекции, стресс, кортикостероиды.",hi:"Аллергии, гельминтозы, атопический дерматит, медикаментозные реакции.",nm:"Эозинофилы в норме."},
+      {id:"baso",n:"Базофилы",u:"%",rm:[0,1],rf:[0,1],al:["базофилы","baso"],lo:"Острые инфекции, гипертиреоз, кортикостероиды.",hi:"Хронический миелолейкоз, полицитемия, гипотиреоз, аллергия.",nm:"Базофилы в норме."},
+      {id:"plt",n:"Тромбоциты (PLT)",u:"×10⁹/л",rm:[150,400],rf:[150,400],al:["тромбоциты","plt","platelets"],lo:"Тромбоцитопения: ИТП, ДВС-синдром, вирусные инфекции, цитостатики.",hi:"Тромбоцитоз: реактивный (воспаление, железодефицит) или первичный.",nm:"Тромбоциты в норме."},
+      {id:"soe",n:"СОЭ",u:"мм/ч",rm:[1,15],rf:[1,20],al:["соэ","esr","сое","скорость оседания"],lo:"Полицитемия, серповидноклеточная анемия.",hi:"Воспаление, инфекции, злокачественные опухоли, анемия, аутоиммунные заболевания.",nm:"СОЭ в норме."},
+    ]},
+  biochem:{id:"biochem",n:"Биохимия",fn:"Биохимический анализ крови",ic:"⚗️",cl:"#e67e22",ds:"Печень, почки, глюкоза, липидный обмен",
+    pm:[
+      {id:"glucose",n:"Глюкоза (натощак)",u:"ммоль/л",rm:[3.9,6.1],rf:[3.9,6.1],al:["глюкоза","glucose","сахар крови","glu"],lo:"Гипогликемия: голодание, инсулинома, надпочечниковая недостаточность, алкоголь.",hi:"≥7.0 — СД. 6.1–6.9 — нарушенная гликемия натощак. Рекомендуется HbA1c.",nm:"Глюкоза натощак в норме."},
+      {id:"hba1c",n:"HbA1c (гликированный Hb)",u:"%",rm:[4.0,5.7],rf:[4.0,5.7],al:["hba1c","гликированный","glycated hemoglobin"],lo:"Гемолитическая анемия, кровопотеря.",hi:"5.7–6.4% — преддиабет. ≥6.5% — критерий СД 2 типа. Отражает гликемию за 3 месяца.",nm:"HbA1c в норме, риск СД низкий."},
+      {id:"alt",n:"АЛТ",u:"Ед/л",rm:[7,45],rf:[7,35],al:["алт","alt","аланин","alat"],lo:"Снижение клинически незначимо.",hi:">3× нормы: гепатиты, НЖБП, токсическое поражение. >10×: острый вирусный гепатит, ишемия.",nm:"АЛТ в норме."},
+      {id:"ast",n:"АСТ",u:"Ед/л",rm:[10,40],rf:[10,32],al:["аст","ast","аспартат","asat"],lo:"Снижение незначимо.",hi:"ИМ (АСТ/АЛТ >2), заболевания печени, миозит, гемолиз.",nm:"АСТ в норме."},
+      {id:"bilirubin",n:"Билирубин общий",u:"мкмоль/л",rm:[3.4,20.5],rf:[3.4,20.5],al:["билирубин","bilirubin","bili"],lo:"Незначимо.",hi:"Желтуха при >34 мкмоль/л. Непрямой↑ — гемолиз. Прямой↑ — обструкция, гепатит.",nm:"Билирубин в норме."},
+      {id:"protein",n:"Общий белок",u:"г/л",rm:[64,83],rf:[64,83],al:["белок","protein","total protein"],lo:"Цирроз, нефротический синдром, мальабсорбция, недоедание.",hi:"Обезвоживание, миеломная болезнь.",nm:"Общий белок в норме."},
+      {id:"albumin",n:"Альбумин",u:"г/л",rm:[35,52],rf:[35,52],al:["альбумин","albumin","alb"],lo:"Цирроз, нефротический синдром, сепсис, ожоги.",hi:"Обезвоживание.",nm:"Альбумин в норме."},
+      {id:"creatinine",n:"Креатинин",u:"мкмоль/л",rm:[62,115],rf:[53,97],al:["креатинин","creatinine","creat"],lo:"Атрофия мышц, низкобелковая диета, беременность.",hi:"ОПП/ХПН, рабдомиолиз. Рассчитайте СКФ (eGFR).",nm:"Креатинин в норме."},
+      {id:"urea",n:"Мочевина",u:"ммоль/л",rm:[2.5,8.3],rf:[2.5,8.3],al:["мочевина","urea","bun"],lo:"Низкобелковая диета, печёночная недостаточность, беременность.",hi:"Почечная недостаточность, дегидратация, высокобелковая диета, ЖКК.",nm:"Мочевина в норме."},
+      {id:"uric_acid",n:"Мочевая кислота",u:"мкмоль/л",rm:[200,420],rf:[140,360],al:["мочевая кислота","uric acid","urate"],lo:"Синдром Фанкони, ксантинурия.",hi:"Подагра, почечная недостаточность, метаболический синдром.",nm:"Мочевая кислота в норме."},
+      {id:"cholesterol",n:"Холестерин общий",u:"ммоль/л",rm:[3.1,5.2],rf:[3.1,5.2],al:["холестерин","cholesterol","chol"],lo:"Мальабсорбция, гипертиреоз, тяжёлые болезни печени.",hi:"Риск ССЗ. <5.2 — норма, 5.2–6.2 — пограничный, ≥6.2 — высокий. Оцените ЛПНП, ЛПВП.",nm:"Холестерин в норме."},
+      {id:"ldl",n:"ЛПНП",u:"ммоль/л",rm:[0.1,3.0],rf:[0.1,3.0],al:["лпнп","ldl","липопротеин низкой"],lo:"Благоприятно.",hi:"Главный модифицируемый фактор риска атеросклероза и ИБС.",nm:"ЛПНП в целевом диапазоне."},
+      {id:"hdl",n:"ЛПВП",u:"ммоль/л",rm:[1.0,1.8],rf:[1.2,2.1],al:["лпвп","hdl","липопротеин высокой"],lo:"Независимый риск ССЗ: ожирение, гиподинамия, СД, курение.",hi:"В большинстве случаев кардиопротективно.",nm:"ЛПВП в норме."},
+      {id:"triglycer",n:"Триглицериды",u:"ммоль/л",rm:[0.5,1.7],rf:[0.5,1.7],al:["триглицериды","triglycerides","tg"],lo:"Незначимо.",hi:"Метаболический синдром, СД 2, ожирение, алкоголь. >5.6 — риск панкреатита.",nm:"Триглицериды в норме."},
+    ]},
+  hormones:{id:"hormones",n:"Гормоны",fn:"Гормональный анализ",ic:"⚗",cl:"#7c3aed",ds:"Щитовидная железа, надпочечники, половые гормоны",
+    pm:[
+      {id:"tsh",n:"ТТГ",u:"мЕд/л",rm:[0.4,4.0],rf:[0.4,4.0],al:["ттг","tsh","тиреотропный"],lo:"Гипертиреоз: болезнь Грейвса, токсический зоб. Оцените FT3, FT4.",hi:"Первичный гипотиреоз: аутоиммунный тиреоидит, дефицит йода. 4–10 — субклинический.",nm:"ТТГ в норме. Функция ЩЖ компенсирована."},
+      {id:"ft4",n:"Т4 свободный (FT4)",u:"пмоль/л",rm:[10,23],rf:[10,23],al:["ft4","т4","тироксин"],lo:"При высоком ТТГ подтверждает первичный гипотиреоз.",hi:"При низком ТТГ — гипертиреоз.",nm:"FT4 в норме."},
+      {id:"ft3",n:"Т3 свободный (FT3)",u:"пмоль/л",rm:[2.6,5.7],rf:[2.6,5.7],al:["ft3","т3","трийодтиронин"],lo:"Гипотиреоз, синдром эутиреоидной патологии.",hi:"Тиреотоксикоз, Т3-токсикоз.",nm:"FT3 в норме."},
+      {id:"cortisol",n:"Кортизол (утро 8–10:00)",u:"нмоль/л",rm:[138,690],rf:[138,690],al:["кортизол","cortisol"],lo:"Болезнь Аддисона, гипопитуитаризм, ятрогенный (ГКС).",hi:"Синдром Кушинга, стресс, ожирение. Нужен МДТ с дексаметазоном.",nm:"Кортизол утренний в норме."},
+      {id:"prl_m",n:"Пролактин (муж.)",u:"мМЕ/л",rm:[53,360],rf:[0,0],hf:true,al:["пролактин","prolactin","prl"],lo:"Незначимо.",hi:"Пролактинома, гипотиреоз, антагонисты дофамина → гипогонадизм, гинекомастия.",nm:"Пролактин в норме."},
+      {id:"prl_f",n:"Пролактин (жен.)",u:"мМЕ/л",rm:[0,0],rf:[40,600],hm:true,al:["пролактин","prolactin","prl"],lo:"Незначимо.",hi:"Пролактинома, СПКЯ, антидопаминергические препараты → нарушение цикла.",nm:"Пролактин в норме."},
+      {id:"test_m",n:"Тестостерон (муж.)",u:"нмоль/л",rm:[9.9,27.8],rf:[0,0],hf:true,al:["тестостерон","testosterone"],lo:"Гипогонадизм: снижение либидо, ЭД, остеопороз.",hi:"Опухоль яичек, экзогенный андроген.",nm:"Тестостерон в норме."},
+      {id:"test_f",n:"Тестостерон (жен.)",u:"нмоль/л",rm:[0,0],rf:[0.26,1.30],hm:true,al:["тестостерон","testosterone"],lo:"Андрогенный дефицит, менопауза.",hi:"СПКЯ, опухоли надпочечников/яичников → гирсутизм, акне.",nm:"Тестостерон в норме."},
+      {id:"fsh",n:"ФСГ",u:"МЕ/л",rm:[1.0,12.0],rf:[1.0,12.0],al:["фсг","fsh","фолликулостимулирующий"],lo:"Вторичный гипогонадизм, гипопитуитаризм.",hi:"Первичная гонадная недостаточность, менопауза (ФСГ >25).",nm:"ФСГ в норме."},
+      {id:"lh",n:"ЛГ",u:"МЕ/л",rm:[1.0,9.0],rf:[1.0,9.0],al:["лг","lh","лютеинизирующий"],lo:"Вторичный гипогонадизм, ановуляция.",hi:"Первичная гонадная недостаточность, СПКЯ (ЛГ/ФСГ >2.5).",nm:"ЛГ в норме."},
+      {id:"insulin",n:"Инсулин (натощак)",u:"мкМЕ/мл",rm:[2.6,24.9],rf:[2.6,24.9],al:["инсулин","insulin"],lo:"СД 1 типа, деструкция β-клеток.",hi:"Инсулинорезистентность, СД 2, инсулинома, СПКЯ.",nm:"Инсулин натощак в норме."},
+    ]},
+  oam:{id:"oam",n:"ОАМ",fn:"Общий анализ мочи",ic:"🟡",cl:"#ca8a04",ds:"Физические свойства, химия и микроскопия осадка",
+    pm:[
+      {id:"u_ph",n:"pH мочи",u:"",rm:[5.0,7.0],rf:[5.0,7.0],al:["ph мочи","рн мочи","ph urine"],lo:"Кислая (<5.0): ацидоз, лихорадка, голодание, подагра.",hi:"Щелочная (>7.0): ИМП (уреазопродуцирующие), тубулярный ацидоз.",nm:"pH мочи в норме."},
+      {id:"u_dens",n:"Удельный вес",u:"",rm:[1010,1025],rf:[1010,1025],al:["удельный вес","плотность мочи","density"],lo:"Гипостенурия: несахарный диабет, ХПН, полидипсия.",hi:"Гиперстенурия: дегидратация, СД, нефротический синдром.",nm:"Удельный вес в норме."},
+      {id:"u_prot",n:"Белок в моче",u:"г/л",rm:[0,0.14],rf:[0,0.14],al:["белок в моче","urine protein"],lo:"",hi:"Протеинурия: нефротический синдром, гломерулонефрит, диабетическая нефропатия.",nm:"Белок в норме."},
+      {id:"u_glu",n:"Глюкоза в моче",u:"ммоль/л",rm:[0,0.8],rf:[0,0.8],al:["глюкоза в моче","сахар в моче"],lo:"",hi:"Глюкозурия: СД, почечная глюкозурия, беременность.",nm:"Глюкоза не обнаружена."},
+      {id:"u_leuk",n:"Лейкоциты (осадок)",u:"в п/зр",rm:[0,5],rf:[0,8],al:["лейкоциты мочи","urine leukocytes"],lo:"",hi:"Лейкоцитурия/пиурия: ИМП (цистит, пиелонефрит), гломерулонефрит, ТБ почек.",nm:"Лейкоциты в норме."},
+      {id:"u_rbc",n:"Эритроциты (осадок)",u:"в п/зр",rm:[0,2],rf:[0,2],al:["эритроциты мочи","urine rbc"],lo:"",hi:"Гематурия: МКБ, гломерулонефрит, новообразования МВП, цистит.",nm:"Эритроциты в норме."},
+    ]},
+  immunol:{id:"immunol",n:"Иммунология",fn:"Иммунологический анализ",ic:"🛡️",cl:"#0891b2",ds:"Маркёры воспаления, аутоиммунные показатели, иммуноглобулины",
+    pm:[
+      {id:"crp",n:"СРБ (высокочувствительный)",u:"мг/л",rm:[0,5.0],rf:[0,5.0],al:["срб","crp","c-реактивный","hscrp"],lo:"",hi:"1–3 — умеренный кардиориск. >5 — воспаление, инфекция. >100 — тяжёлая инфекция, сепсис.",nm:"СРБ в норме, системного воспаления нет."},
+      {id:"ferritin",n:"Ферритин",u:"нг/мл",rm:[30,400],rf:[13,150],al:["ферритин","ferritin"],lo:"Истощение запасов железа: преданемическая стадия, железодефицитная анемия.",hi:"Острое воспаление (белок острой фазы), гемохроматоз, заболевания печени, онкология.",nm:"Ферритин в норме."},
+      {id:"iga",n:"IgA",u:"г/л",rm:[0.7,4.0],rf:[0.7,4.0],al:["iga","иммуноглобулин a"],lo:"Дефицит IgA: частые инфекции, аллергия, целиакия.",hi:"Аутоиммунные заболевания, IgA-нефропатия, хронические инфекции.",nm:"IgA в норме."},
+      {id:"igg",n:"IgG",u:"г/л",rm:[7.0,16.0],rf:[7.0,16.0],al:["igg","иммуноглобулин g"],lo:"Гипогаммаглобулинемия, иммунодефицит, нефротический синдром.",hi:"Хронические инфекции, аутоиммунные заболевания, миелома IgG.",nm:"IgG в норме."},
+      {id:"igm",n:"IgM",u:"г/л",rm:[0.4,2.3],rf:[0.4,2.3],al:["igm","иммуноглобулин m"],lo:"Иммунодефицитные состояния.",hi:"Острая инфекция, макроглобулинемия Вальденстрёма.",nm:"IgM в норме."},
+      {id:"ige",n:"IgE общий",u:"МЕ/мл",rm:[0,100],rf:[0,100],al:["ige","иммуноглобулин e"],lo:"",hi:"Атопические заболевания (астма, дерматит, ринит), гельминтозы.",nm:"IgE в норме."},
+      {id:"rf",n:"Ревматоидный фактор",u:"МЕ/мл",rm:[0,15],rf:[0,15],al:["рф","rf","ревматоидный"],lo:"",hi:"РА (70–80%), синдром Шёгрена, СКВ, хронические инфекции (гепатит B/C).",nm:"РФ в норме (отрицательный)."},
+    ]},
+  oncomar:{id:"oncomar",n:"Онкомаркёры",fn:"Онкомаркёры",ic:"🔬",cl:"#b45309",ds:"Скрининговые маркёры (только в клиническом контексте)",
+    pm:[
+      {id:"psa",n:"ПСА общий (муж.)",u:"нг/мл",rm:[0,4.0],rf:[0,0],hf:true,al:["пса","psa","простатспецифический"],lo:"",hi:"4–10 — серая зона: рак или ДГПЖ. >10 — высокий риск рака. Нужны уролог + биопсия.",nm:"ПСА в норме. Учитывайте возраст."},
+      {id:"ca125",n:"CA-125 (жен.)",u:"МЕ/мл",rm:[0,0],rf:[0,35],hm:true,al:["ca-125","ca125"],lo:"",hi:"Рак яичников, эндометриоз, воспаление брюшины. Требует КТ/МРТ.",nm:"CA-125 в норме."},
+      {id:"cea",n:"РЭА",u:"нг/мл",rm:[0,5.0],rf:[0,5.0],al:["рэа","cea","раково-эмбриональный"],lo:"",hi:"5–10: курение, цирроз, ВЗК. >10: КРР, рак лёгкого, молочной железы. Для мониторинга.",nm:"РЭА в норме."},
+      {id:"afp",n:"АФП (альфа-фетопротеин)",u:"МЕ/мл",rm:[0,10],rf:[0,10],al:["афп","afp","альфа-фетопротеин"],lo:"",hi:"ГЦК при циррозе, герминогенные опухоли. >400 — высокий риск ГЦК.",nm:"АФП в норме."},
+      {id:"ca199",n:"CA 19-9",u:"МЕ/мл",rm:[0,37],rf:[0,37],al:["ca 19-9","ca199"],lo:"",hi:"Рак поджелудочной, рак желудка, холангиокарцинома. Верификация — КТ/МРТ.",nm:"CA 19-9 в норме."},
+    ]},
+};
+
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+const interp=(pm,val,sex)=>{const v=parseFloat(val);if(isNaN(v))return null;const[lo,hi]=sex==="М"?pm.rm:pm.rf;if(lo===0&&hi===0)return null;if(v<lo)return{s:"low",t:pm.lo,lo,hi};if(v>hi)return{s:"high",t:pm.hi,lo,hi};return{s:"norm",t:pm.nm,lo,hi};};
+const vis=(pm,sex)=>{if(sex==="М"&&pm.hm)return false;if(sex==="Ж"&&pm.hf)return false;if(sex==="М"&&pm.rm[0]===0&&pm.rm[1]===0)return false;if(sex==="Ж"&&pm.rf[0]===0&&pm.rf[1]===0)return false;return true;};
+const age=dob=>{if(!dob)return"—";return Math.floor((Date.now()-new Date(dob))/(365.25*24*3600*1000));};
+const today=()=>new Date().toLocaleDateString("ru-RU");
+const todayInput=()=>{const d=new Date();return d.toISOString().split('T')[0];};
+const barPct=(v,lo,hi)=>{const r=hi-lo;if(r<=0)return 50;return Math.min(95,Math.max(5,((v-lo)/r)*70+15));};
+const sc={norm:{lbl:"Норма",cl:"var(--saf)",bg:"color-mix(in srgb,var(--saf) 12%,transparent)",ic:"✓",br:"color-mix(in srgb,var(--saf) 25%,transparent)"},low:{lbl:"Ниже нормы",cl:"var(--acc)",bg:"color-mix(in srgb,var(--acc) 10%,transparent)",ic:"↓",br:"color-mix(in srgb,var(--acc) 25%,transparent)"},high:{lbl:"Выше нормы",cl:"var(--dan)",bg:"color-mix(in srgb,var(--dan) 10%,transparent)",ic:"↑",br:"color-mix(in srgb,var(--dan) 25%,transparent)"}};
+
+// ═══════════════════════════════════════════════════════
+// VALIDITY PERIODS (by КП МЗРК, Приказ МЗ РК №804, UMC Kazakhstan protocols)
+// ═══════════════════════════════════════════════════════
+const VALIDITY = {
+  oac:     {days:14,  note:"КП МЗРК — 14 дней"},
+  biochem: {days:30,  note:"КП МЗРК — 30 дней"},
+  hormones:{days:90,  note:"КП МЗРК — 90 дней (ТТГ при стабильном состоянии — до 180 дней)"},
+  oam:     {days:14,  note:"КП МЗРК — 14 дней"},
+  immunol: {days:30,  note:"КП МЗРК — 30 дней (иммуноглобулины — 90 дней)"},
+  oncomar: {days:90,  note:"КП МЗРК — 90 дней"},
+};
+
+function sessExpiry(sess, panelId){
+  const v = VALIDITY[panelId]; if(!v) return null;
+  const d = parseSessDate(sess.date);
+  if(!d) return null;
+  const exp = new Date(d); exp.setDate(exp.getDate() + v.days);
+  return exp;
+}
+
+function parseSessDate(dateStr){
+  if(!dateStr) return null;
+  // Handles "DD.MM.YYYY" (Russian locale) and "YYYY-MM-DD"
+  if(dateStr.includes(".")){
+    const [d,m,y] = dateStr.split(".");
+    return new Date(+y, +m-1, +d);
+  }
+  return new Date(dateStr);
+}
+
+function expiryStatus(sess, panelId){
+  const exp = sessExpiry(sess, panelId); if(!exp) return null;
+  const now = new Date(); now.setHours(0,0,0,0);
+  const daysLeft = Math.round((exp-now)/(1000*60*60*24));
+  if(daysLeft < 0)  return {s:"expired", days:Math.abs(daysLeft), label:"Истёк "+Math.abs(daysLeft)+" дн. назад", cl:"var(--dan)", bg:"color-mix(in srgb,var(--dan) 10%,transparent)"};
+  if(daysLeft <= 3) return {s:"critical", days:daysLeft, label:"Истекает через "+daysLeft+" дн.", cl:"var(--dan)", bg:"color-mix(in srgb,var(--dan) 10%,transparent)"};
+  if(daysLeft <= 7) return {s:"warn", days:daysLeft, label:"Истекает через "+daysLeft+" дн.", cl:"var(--wrn)", bg:"color-mix(in srgb,var(--wrn) 10%,transparent)"};
+  return {s:"ok", days:daysLeft, label:"Актуален ещё "+daysLeft+" дн.", cl:"var(--saf)", bg:"color-mix(in srgb,var(--saf) 8%,transparent)"};
+}
+
+function getExpiryAlerts(){
+  const alerts=[];
+  Object.entries(S.results).forEach(([pid,sess])=>{
+    const pn=P[pid]; if(!pn||!sess.length) return;
+    const last=sess[sess.length-1];
+    const st=expiryStatus(last,pid);
+    if(st&&(st.s==="expired"||st.s==="critical"||st.s==="warn"))
+      alerts.push({pid,pn:pn.n,ic:pn.ic,date:last.date,st});
+  });
+  return alerts.sort((a,b)=>a.st.days-b.st.days);
+}
+
+function dateInputToDisplay(v){ // "2025-01-15" → "15.01.2025"
+  if(!v||!v.includes("-")) return v;
+  const [y,m,d]=v.split("-"); return `${d}.${m}.${y}`;
+}
+function displayToDateInput(v){ // "15.01.2025" → "2025-01-15"
+  if(!v||!v.includes(".")) return v;
+  const [d,m,y]=v.split("."); return `${y}-${m.padStart(2,"0")}-${d.padStart(2,"0")}`;
+}
+const ls=(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}};
+const lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+
+// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════
+// AI SERVICE — Google Gemini
+// ─ Deployed on Vercel/Netlify → /api/gemini (proxy, no key in browser)
+// ─ Opened as https:// file (e.g. GitHub Pages) → direct Gemini call
+// ─ Opened as file:// locally → CORS blocked; show deploy instructions
+// ═══════════════════════════════════════════════════════
+
+const GEMINI_MODEL = "gemini-2.5-flash";
+
+function getStoredKey() { return ls("mediq_ak", "") || _GEMINI_KEY_DEFAULT; }
+function setStoredKey(k) { lss("mediq_ak", k); }
+
+// Convert Anthropic-style messages → Gemini format
+function toGeminiContents(msgs) {
+  return msgs.map(m => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: (()=>{
+      const cnt = m.content;
+      if (typeof cnt === "string") return [{text: cnt}];
+      const textParts = cnt.filter(p=>p.type==="text").map(p=>({text:p.text}));
+      const dataParts = cnt.filter(p=>p.type==="image"||p.type==="document").map(p=>({
+        inlineData:{mimeType:p.source.media_type, data:p.source.data}
+      }));
+      return [...textParts, ...dataParts];
+    })()
+  }));
+}
+
+function showKeyModal(onSuccess) {
+  S._keyCallback = onSuccess;
+  S.keyModalOpen = true;
+  render();
+}
+
+function buildKeyModal() {
+  if (!S.keyModalOpen) return "";
+  return `<div class="ov" id="km-ov" style="z-index:600;align-items:center;padding:20px">
+    <div class="mdl" style="border-radius:20px;max-width:440px;margin:0 auto">
+      <div class="mh">
+        <div>
+          <div style="font-weight:900;font-size:17px">🔑 Gemini API ключ</div>
+          <div style="font-size:12px;color:var(--mut);margin-top:2px">Бесплатно — карта не нужна</div>
+        </div>
+      </div>
+      <div class="mb">
+        <div class="nt nok" style="margin-bottom:14px;font-size:13px;font-weight:600">✅ Бесплатно — 1500 запросов в день</div>
+        <div class="nt ni2" style="margin-bottom:16px;font-size:13px;line-height:1.8">
+          <strong>1.</strong> Откройте <strong>aistudio.google.com</strong><br/>
+          <strong>2.</strong> Нажмите <strong>«Get API Key»</strong> → <strong>«Create API key»</strong><br/>
+          <strong>3.</strong> Скопируйте и вставьте ключ ниже
+        </div>
+        <label class="lbl">Gemini API ключ</label>
+        <input type="password" id="km-inp" placeholder="AIzaSy…" style="margin-bottom:12px" autocomplete="off"/>
+        <div id="km-err"></div>
+        <button class="btn bp bw" id="km-save" style="margin-bottom:8px">✓ Сохранить и продолжить</button>
+        <button class="btn bg bw" id="km-cancel">Позже</button>
+        <div class="nt nw" style="margin-top:12px;font-size:11px;line-height:1.6">
+          🔒 Ключ хранится только на вашем устройстве. Отправляется напрямую в Google.
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+
+// Gemini supports CORS from HTTPS pages — call directly from browser.
+// No proxy needed. Key is stored locally in user's browser.
+// Proxy (Netlify/Vercel) is fallback only when no key is stored.
+
+async function _callAIRaw(sys, msgs, max = 4096) {
+  const key = getStoredKey();
+
+  // If user has a key — always call Gemini directly (no Netlify 10s timeout!)
+  if (key) {
+    return await callGeminiDirect(sys, msgs, max, key);
+  }
+
+  // No key stored — try server proxy (GEMINI_API_KEY env var on Netlify/Vercel)
+  if (location.protocol === "https:" && location.hostname !== "localhost") {
+    try {
+      return await callGeminiProxy(sys, msgs, max);
+    } catch(e) {
+      // Proxy failed — ask user for key
+    }
+  }
+
+  // Try with default key (already embedded)
+  const defaultKey = getStoredKey();
+  if(defaultKey) return await callGeminiDirect(sys, msgs, max, defaultKey);
+
+  // No key at all — ask user
+  return new Promise((resolve, reject) => {
+    showKeyModal(async () => {
+      const k = getStoredKey();
+      if (!k) { reject(new Error("Ключ не введён")); return; }
+      try { resolve(await _callAIRaw(sys, msgs, max)); }
+      catch(e) { reject(e); }
+    });
+  });
+}
+
+async function callGeminiDirect(sys, msgs, max, key) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${key}`;
+  const body = buildGeminiBody(sys, msgs, max);
+
+  let r;
+  try {
+    r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(120000) // 2 min — generous for large PDFs
+    });
+  } catch(e) {
+    if (e.name === "AbortError" || e.name === "TimeoutError")
+      throw new Error("Gemini не ответил за 2 минуты. Попробуйте файл меньшего размера.");
+    if (location.protocol === "file:")
+      throw new Error("Откройте MedIQ через Netlify/Vercel — браузер блокирует запросы из локальных файлов.");
+    throw new Error("Нет соединения с Gemini: " + e.message);
+  }
+
+  if (!r.ok) {
+    let msg = "Gemini ошибка " + r.status;
+    try { const e = await r.json(); msg = e.error?.message || msg; } catch {}
+    if (r.status === 401 || r.status === 403) {
+      setStoredKey("");
+      msg = "Неверный API ключ. Нажмите 🤖 снова чтобы ввести новый.";
+    }
+    if (r.status === 429) { const err = new Error("RATE_LIMITED"); err.status = 429; throw err; }
+    throw new Error(msg);
+  }
+
+  return extractGeminiText(await r.json());
+}
+
+let _proxyUrl = null;
+async function callGeminiProxy(sys, msgs, max) {
+  const body = buildGeminiBody(sys, msgs, max);
+  const bodyStr = JSON.stringify(body);
+  const headers = { "Content-Type": "application/json" };
+
+  const candidates = _proxyUrl ? [_proxyUrl] : ["/.netlify/functions/gemini", "/api/gemini"];
+
+  for (const url of candidates) {
+    try {
+      const r = await fetch(url, { method: "POST", headers, body: bodyStr,
+        signal: AbortSignal.timeout(25000) }); // Netlify max ~26s
+      if (r.status === 404) continue;
+      if (!r.ok) {
+        let msg = "Ошибка прокси " + r.status;
+        try { const e = await r.json(); msg = e.error || msg; } catch {}
+        throw new Error(msg);
+      }
+      _proxyUrl = url;
+      return extractGeminiText(await r.json());
+    } catch(e) {
+      if (e.message.startsWith("Ошибка прокси")) throw e;
+      continue;
+    }
+  }
+  throw new Error("Прокси недоступен");
+}
+
+
+function buildGeminiBody(sys, msgs, max) {
+  const body = {
+    contents: toGeminiContents(msgs),
+    generationConfig: { maxOutputTokens: max, temperature: 0.2 }
+  };
+  if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+  return body;
+}
+
+function extractGeminiText(d) {
+  const text = d.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+  if (!text) {
+    const reason = d.candidates?.[0]?.finishReason;
+    if (reason === "SAFETY") throw new Error("Запрос заблокирован фильтром безопасности Google.");
+    if (reason === "RECITATION") throw new Error("Ответ заблокирован Google (авторские права). Попробуйте другой файл.");
+    throw new Error("Пустой ответ от Gemini. Попробуйте ещё раз.");
+  }
+  return text;
+}
+
+// Extract and repair JSON from Gemini response
+function extractJSON(raw){
+  if(!raw||!raw.trim()) throw new Error("Gemini вернул пустой ответ. Попробуйте ещё раз.");
+
+  // 1. Strip markdown fences
+  let s = raw.replace(/```json\s*/gi,"").replace(/```\s*/g,"").trim();
+
+  // 2. Try parsing as-is
+  try { return JSON.parse(s); } catch {}
+
+  // 3. Find first {
+  const start = s.indexOf("{");
+  if(start === -1) throw new Error("Ответ не содержит JSON:\n"+s.slice(0,200));
+
+  // 4. Try first { to last }
+  const end = s.lastIndexOf("}");
+  if(end > start){ try { return JSON.parse(s.slice(start, end+1)); } catch {} }
+
+  // 5. Truncated JSON — find last COMPLETE object in array (depth goes 1→2→1)
+  let fragment = s.slice(start);
+  let depth=0, inStr=false, esc=false, lastGoodPos=0;
+  for(let i=0;i<fragment.length;i++){
+    const ch=fragment[i];
+    if(esc){esc=false;continue;}
+    if(ch==="\\"&&inStr){esc=true;continue;}
+    if(ch==='"'){inStr=!inStr;continue;}
+    if(inStr)continue;
+    if(ch==="{"||ch==="[")depth++;
+    else if(ch==="}"||ch==="]"){
+      depth--;
+      // Depth 1 = just closed an array element object
+      if(depth===1) lastGoodPos=i+1;
+    }
+  }
+
+  // Cut after last complete element
+  if(lastGoodPos>1) fragment=fragment.slice(0,lastGoodPos);
+
+  // Close remaining open structures
+  const stack=[];
+  inStr=false; esc=false;
+  for(let i=0;i<fragment.length;i++){
+    const ch=fragment[i];
+    if(esc){esc=false;continue;}
+    if(ch==="\\"&&inStr){esc=true;continue;}
+    if(ch==='"'){inStr=!inStr;continue;}
+    if(inStr)continue;
+    if(ch==="{")stack.push("}");
+    else if(ch==="[")stack.push("]");
+    else if((ch==="}"||ch==="]")&&stack.length)stack.pop();
+  }
+  const repaired = fragment + stack.reverse().join("");
+
+  try{
+    const result = JSON.parse(repaired);
+    if(!result.extracted) result.extracted=[];
+    if(result.extracted.length) return result; // success with partial data
+    throw new Error("no items");
+  }catch(e2){
+    throw new Error("Gemini не вернул корректный JSON. Возможно, превышен лимит токенов.\nПопробуйте загрузить только одну страницу анализов.");
+  }
+}
+
+function mkParseSys(){
+  const all=Object.entries(P).flatMap(([pid,pn])=>pn.pm.map(pm=>`${pid}.${pm.id}:${[pm.n,...pm.al].join("/")}(${pm.u})`));
+  return `Extract lab test values from this document. Return ONLY valid complete JSON, no markdown.
+
+PARAMETERS (panelId.paramId:names(unit)):
+${all.join(", ")}
+
+RULES: match by name/alias, convert units if needed (g/dL*10=g/L), skip unknowns, extract date DD.MM.YYYY.
+
+RESPOND WITH ONLY THIS JSON (no extra text):
+{"extracted":[{"panelId":"oac","paramId":"hgb","value":"142"}],"labDate":null}`;
+}
+
+async function aiParse(content){
+  const raw=await callAI(mkParseSys(),[{role:"user",content}],8192);
+  if(!raw) throw new Error("Пустой ответ от API");
+  const p=extractJSON(raw);
+  if(!p.extracted||!Array.isArray(p.extracted)) throw new Error("AI вернул неверный формат. Получено: "+JSON.stringify(p).slice(0,200));
+  if(!p.extracted.length) throw new Error("AI не нашёл показателей. Убедитесь что файл содержит лабораторные анализы (ОАК, биохимия, гормоны и т.д.).");
+  return p;
+}
+async function aiReport(panelResults){
+  if(!panelResults.length)return{general:"Нет данных.",panels:{},priorities:[],recommendations:[]};
+  const pr=S.prof;
+  const sum=panelResults.map(({pid,date,entries})=>{
+    const pn=P[pid];if(!pn||!entries.length)return"";
+    const lines=entries.map(e=>{const pm=pn.pm.find(x=>x.id===e.pid);if(!pm||!e.itp)return null;const tag=e.itp.s==="norm"?"НОРМА":e.itp.s==="high"?"ВЫШЕ НОРМЫ":"НИЖЕ НОРМЫ";return`  ${pm.n}: ${e.val} ${pm.u} [${tag}]${e.itp.s!=="norm"?" — "+e.itp.t:""}`;}).filter(Boolean);
+    return`\n=== ${pn.fn} (${date}) ===\n${lines.join("\n")}`;
+  }).join("");
+  const complaints=S.complaints?`
+
+ЖАЛОБЫ ПАЦИЕНТА: ${S.complaints}`:"";
+  const prompt=`Ты — врач-терапевт. Дай краткую клиническую интерпретацию анализов по КП МЗ РК.
+
+Пациент: ${pr.sex==="М"?"Мужчина":"Женщина"}, ${age(pr.dob)} лет${pr.note?", анамнез: "+pr.note:""}${complaints}
+
+РЕЗУЛЬТАТЫ:${sum}
+
+Требования:
+- general: краткое резюме (5–7 предложений) — только важные отклонения и их клиническое значение
+- panels: для каждой панели 2–3 предложения — суть отклонений
+- priorities: 3–5 конкретных действий (к какому врачу, какое обследование)
+- recommendations: 3–5 практических советов по образу жизни
+Пиши просто и понятно. НЕ ставь диагноз.
+
+JSON без markdown:
+{"general":"...","panels":{"oac":"..."},"priorities":["..."],"recommendations":["..."]}`;
+  const raw=await callAI(null,[{role:"user",content:prompt}],8192);
+  if(!raw) throw new Error("Пустой ответ от API");
+  return extractJSON(raw);
+}
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+// Clear stale Anthropic key if user has one from old version
+(()=>{ const k=ls("mediq_ak",""); if(k.startsWith("sk-ant-")||k.startsWith("sk-")) lss("mediq_ak",""); })();
+
+const S={
+  view:"welcome",   // welcome|auth|create|home|lab|rep|setup
+  theme:ls("gp_theme","light"),
+  prof:ls("gp_prof",null),
+  results:ls("gp_res",{}),
+  complaints:ls("gp_complaints",""),
+  pan:null,
+  // lab state
+  lvals:{},lsub:false,ltab:"in",lhist:[],lflash:"",labDate:"",
+  // upload modal
+  upOpen:false,upStage:"idle",upParsed:null,upErr:"",
+  // report
+  repOpen:false,repLoad:false,repData:null,repTab:"general",
+  // key modal
+  keyModalOpen:false,_keyCallback:null,
+  // install
+  installEvt:null,showInstall:false,
+  // auth
+  user:null,
+  authTab:"login",   // login | register
+  authLoad:false,
+  authErr:"",
+  // rate limiter
+  aiWait:0,
+};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();S.installEvt=e;S.showInstall=true;render();});
+// ═══════════════════════════════════════════════════════
+// SUPABASE DB SYNC
+// ═══════════════════════════════════════════════════════
+let _dbSaveTimer = null;
+
+async function dbLoad(){
+  if(!_sb||!S.user) return;
+  try{
+    const {data,error} = await _sb.from("user_data").select("*").eq("user_id",S.user.id).single();
+    if(error && error.code!=="PGRST116") return; // PGRST116 = no rows (new user)
+    if(data){
+      if(data.profile){ S.prof=data.profile; lss("gp_prof",S.prof); }
+      if(data.results){ S.results=data.results; lss("gp_res",S.results); }
+      if(data.complaints !== undefined && data.complaints !== null){ S.complaints=data.complaints; lss("gp_complaints",S.complaints); }
+      if(data.gemini_key){ lss("mediq_ak",data.gemini_key); }
+    }
+  }catch(e){ console.warn("dbLoad error:",e); }
+}
+
+async function dbSave(){
+  if(!_sb||!S.user) return;
+  if(_dbSaveTimer) clearTimeout(_dbSaveTimer);
+  _dbSaveTimer = setTimeout(async()=>{
+    try{
+      await _sb.from("user_data").upsert({
+        user_id: S.user.id,
+        profile: S.prof,
+        results: S.results,
+        complaints: S.complaints,
+        gemini_key: getStoredKey()||null,
+        updated_at: new Date().toISOString()
+      },{onConflict:"user_id"});
+    }catch(e){ console.warn("dbSave error:",e); }
+  }, 800); // debounce 800ms
+}
+
+// Auth helpers
+async function authSignIn(email, password){
+  if(!_sb) throw new Error("Supabase не настроен");
+  const {data,error} = await _sb.auth.signInWithPassword({email,password});
+  if(error) throw new Error(error.message==="Invalid login credentials"?"Неверный email или пароль":error.message);
+  return data.user;
+}
+
+async function authSignUp(email, password){
+  if(!_sb) throw new Error("Supabase не настроен");
+  const {data,error} = await _sb.auth.signUp({email,password});
+  if(error) throw new Error(error.message==="User already registered"?"Email уже зарегистрирован":error.message);
+  return data.user;
+}
+
+async function authSignOut(){
+  if(!_sb) return;
+  await _sb.auth.signOut();
+  S.user = null;
+  S.prof = null;
+  S.results = {};
+  S.complaints = "";
+  S.repData = null;
+  // Clear local storage too so next user starts clean
+  lss("gp_prof", null);
+  lss("gp_res", {});
+  lss("gp_complaints", "");
+  S.view = "welcome";
+  render();
+}
+
+
+
+// ═══════════════════════════════════════════════════════
+// COMPUTED
+// ═══════════════════════════════════════════════════════
+function getInterps(panId,vals,sex){
+  const pn=P[panId];if(!pn)return{};
+  const out={};
+  pn.pm.filter(p=>vis(p,sex)).forEach(p=>{const v=vals[p.id];if(v&&v!==""){const i=interp(p,v,sex);if(i)out[p.id]=i;}});
+  return out;
+}
+function getAbnormals(){
+  const out=[];
+  Object.entries(S.results).forEach(([pid,sess])=>{
+    const pn=P[pid];if(!pn||!sess.length)return;
+    const last=sess[sess.length-1];
+    last.entries.forEach(e=>{
+      if(!e.itp||e.itp.s==="norm")return;
+      const pm=pn.pm.find(x=>x.id===e.pid);if(!pm)return;
+      out.push({pid,pn:pn.n,ic:pn.ic,cl:pn.cl,pmn:pm.n,u:pm.u,s:e.itp.s,val:e.val});
+    });
+  });
+  return out;
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════
+function render(){
+  document.documentElement.className=S.theme==="dark"?"dk":"";
+  document.getElementById("app").innerHTML=buildApp();
+  bind();
+}
+
+function buildApp(){
+  const v=S.view;
+  if(v==="welcome")return bWelcome();
+  if(v==="auth")return bAuth();
+  if(v==="setup")return bSetup();
+  if(v==="create")return bCreate();
+  const body=v==="home"?bHome():v==="lab"?bLab():v==="rep"?bRep():bHome();
+  const waitOverlay=S.aiWait>0?'<div style="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:999;background:var(--surf);border:1px solid var(--brd);border-radius:16px;padding:12px 20px;box-shadow:var(--shm);display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;white-space:nowrap"><div class="sp" style="width:18px;height:18px"></div><span>&#9203; Gemini: '+(S.aiWait)+" сек…</span></div>":"";
+  return`
+    ${bHdr()}
+    ${S.showInstall?`<div style="margin:10px 16px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc2) 10%,transparent);border:1px solid color-mix(in srgb,var(--acc2) 25%,transparent);display:flex;align-items:center;gap:12px">
+      <span style="font-size:22px">&#128242;</span>
+      <div style="flex:1;font-size:13px"><b>Установить MedIQ</b><br/><span style="color:var(--mut)">Добавить на главный экран</span></div>
+      <button id="b-install" class="btn bp" style="padding:8px 14px;font-size:13px">Установить</button>
+      <button id="b-install-x" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:18px">&times;</button>
+    </div>`:""}
+    <div class="scr fu">${body}</div>
+    ${bNav()}
+    ${S.upOpen?bUpModal():""}
+    ${buildKeyModal()}
+    ${waitOverlay}`;
+}
+
+function bHdr(){
+  return`<div class="hdr">
+    <div class="hdr-l">
+      ${(S.view!=="home"&&S.view!=="create")?`<button class="ibtn" id="b-back" style="font-size:18px">&#8592;</button>`:""}
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" style="flex-shrink:0">
+        <rect width="32" height="32" rx="9" fill="var(--acc)"/>
+        <path d="M9 10h4l2 4 3-7 2 7 2-4h1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="23" r="3" fill="none" stroke="#fff" stroke-width="1.8"/>
+        <path d="M14 23h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M16 21v4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <span class="logo">MedIQ</span>
+      ${S.view==="lab"&&S.pan?`<span class="sub">/ ${P[S.pan]?.n}</span>`:""}
+    </div>
+    <div class="hdr-r">
+      ${S.user
+        ?`<span style="font-size:11px;color:var(--saf);font-weight:700;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${S.user.email}">&#9729; ${S.user.email.split("@")[0]}</span>
+        <button class="ibtn" id="b-logout" title="Выйти" style="font-size:15px">&#128682;</button>`
+        :`<button class="ibtn" id="b-go-auth-hdr" title="Войти" style="font-size:15px">&#128100;</button>`
+      }
+      <button class="ibtn" id="b-theme">${S.theme==="light"?"&#127769;":"&#9728;"}</button>
+    </div>
+  </div>`;
+}
+
+
+function bNav(){
+  return`<div class="bnav">
+    ${[["home","🏠","Главная"],["lab","🧪","Анализы"],["rep","📋","Репорт"],["create","👤","Профиль"]].map(([k,ic,l])=>`
+    <button class="ni ${S.view===k?"on":""}" data-nv="${k}">
+      <span class="ni-ic">${ic}</span><span>${l}</span>
+    </button>`).join("")}
+  </div>`;
+}
+
+// ─── WELCOME ────────────────────────────────────────────
+// ─── AUTH SCREEN ────────────────────────────────────────
+function bAuth(){
+  const isLogin=S.authTab==="login";
+  return`<div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 5%,transparent),color-mix(in srgb,var(--acc2) 4%,transparent))">
+    <div style="width:100%;max-width:380px">
+      <!-- Logo -->
+      <div style="text-align:center;margin-bottom:28px">
+        <svg width="52" height="52" viewBox="0 0 32 32" fill="none" style="margin-bottom:10px">
+          <rect width="32" height="32" rx="9" fill="var(--acc)"/>
+          <path d="M9 10h4l2 4 3-7 2 7 2-4h1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="16" cy="23" r="3" fill="none" stroke="#fff" stroke-width="1.8"/>
+          <path d="M14 23h4M16 21v4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <div style="font-weight:900;font-size:22px">MedIQ</div>
+        <div style="font-size:13px;color:var(--mut);margin-top:3px">Медицинский интеллект</div>
+      </div>
+      <!-- Tabs -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border-radius:14px;padding:3px;margin-bottom:20px">
+        <button id="b-auth-login" style="padding:10px;border-radius:11px;border:none;font-family:inherit;font-size:14px;font-weight:${isLogin?800:600};background:${isLogin?"var(--surf)":"transparent"};color:${isLogin?"var(--acc)":"var(--mut)"};cursor:pointer;box-shadow:${isLogin?"var(--sh)":"none"};transition:all .2s">Войти</button>
+        <button id="b-auth-reg" style="padding:10px;border-radius:11px;border:none;font-family:inherit;font-size:14px;font-weight:${!isLogin?800:600};background:${!isLogin?"var(--surf)":"transparent"};color:${!isLogin?"var(--acc)":"var(--mut)"};cursor:pointer;box-shadow:${!isLogin?"var(--sh)":"none"};transition:all .2s">Регистрация</button>
+      </div>
+      <!-- Form card -->
+      <div class="card" style="padding:20px">
+        <div id="auth-err">${S.authErr?`<div class="nt ${S.authErr.startsWith("✅")?"nok":"ner"}" style="margin-bottom:14px">${S.authErr}</div>`:""}</div>
+        <label class="lbl">Email</label>
+        <input type="email" id="auth-email" placeholder="example@mail.com" autocomplete="email" style="margin-bottom:14px"/>
+        <label class="lbl">Пароль</label>
+        <input type="password" id="auth-pass" placeholder="${isLogin?"Введите пароль":"Минимум 6 символов"}" autocomplete="${isLogin?"current-password":"new-password"}" style="margin-bottom:${!isLogin?"14px":"20px"}"/>
+        ${!isLogin?`<label class="lbl">Подтвердите пароль</label>
+        <input type="password" id="auth-pass2" placeholder="Повторите пароль" autocomplete="new-password" style="margin-bottom:20px"/>`:""}
+        <button class="btn bp bw" id="b-auth-submit" style="font-size:15px" ${S.authLoad?"disabled":""}>
+          ${S.authLoad?`<span class="sp" style="width:16px;height:16px;margin-right:8px;vertical-align:middle"></span>`:""}
+          ${isLogin?"Войти":"Создать аккаунт"}
+        </button>
+        ${isLogin?`<div style="text-align:center;margin-top:14px;font-size:13px;color:var(--mut)">Нет аккаунта? <button id="b-auth-reg2" style="background:none;border:none;color:var(--acc);font-weight:700;cursor:pointer;font-family:inherit;font-size:13px">Зарегистрироваться</button></div>`
+        :`<div style="text-align:center;margin-top:14px;font-size:13px;color:var(--mut)">Уже есть аккаунт? <button id="b-auth-login2" style="background:none;border:none;color:var(--acc);font-weight:700;cursor:pointer;font-family:inherit;font-size:13px">Войти</button></div>`}
+      </div>
+      <button id="b-auth-back" style="display:block;width:100%;margin-top:12px;background:none;border:none;color:var(--mut);font-size:13px;cursor:pointer;font-family:inherit;padding:8px">← Назад</button>
+
+    </div>
+  </div>`;
+}
+
+// ─── SUPABASE SETUP SCREEN ──────────────────────────────
+function bSetup(){
+  return`<div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px">
+    <div style="width:100%;max-width:400px">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-size:40px;margin-bottom:10px">⚙️</div>
+        <div style="font-weight:900;font-size:20px;margin-bottom:6px">Настройка Supabase</div>
+        <div style="font-size:13px;color:var(--mut);line-height:1.6">Нужен бесплатный аккаунт на <strong>supabase.com</strong></div>
+      </div>
+      <div class="card" style="padding:18px;margin-bottom:14px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--mut)">КАК НАСТРОИТЬ</div>
+        <div style="font-size:13px;line-height:1.9;color:var(--txt)">
+          <div><span style="color:var(--acc);font-weight:800">1.</span> Создайте проект на <strong>supabase.com</strong></div>
+          <div><span style="color:var(--acc);font-weight:800">2.</span> Перейдите в <strong>Settings → API</strong></div>
+          <div><span style="color:var(--acc);font-weight:800">3.</span> Скопируйте <strong>Project URL</strong> и <strong>anon key</strong></div>
+          <div><span style="color:var(--acc);font-weight:800">4.</span> В <strong>SQL Editor</strong> выполните скрипт из README</div>
+          <div><span style="color:var(--acc);font-weight:800">5.</span> Вставьте данные ниже и сохраните</div>
+        </div>
+      </div>
+      <div class="card" style="padding:18px">
+        <label class="lbl">Supabase Project URL</label>
+        <input type="url" id="sb-url" placeholder="https://xxxxx.supabase.co" value="${ls('mediq_sb_url','')||_SB_URL}" style="margin-bottom:14px"/>
+        <label class="lbl">Supabase Anon Key</label>
+        <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6…" value="${ls('mediq_sb_key','')||_SB_KEY}" style="margin-bottom:20px"/>
+        <div id="setup-err"></div>
+        <button class="btn bp bw" id="b-setup-save">Сохранить и продолжить</button>
+      </div>
+      <button id="b-setup-back" style="display:block;width:100%;margin-top:12px;background:none;border:none;color:var(--mut);font-size:13px;cursor:pointer;font-family:inherit;padding:8px">← Назад без сохранения</button>
+    </div>
+  </div>`;
+}
+
+function bWelcome(){
+  return`<div style="padding:32px 20px;text-align:center;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 5%,transparent),color-mix(in srgb,var(--acc2) 4%,transparent));min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div style="font-size:72px;margin-bottom:18px;filter:drop-shadow(0 8px 20px rgba(59,111,212,.3))">🧬</div>
+    <div style="margin-bottom:16px">
+      <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+        <rect width="72" height="72" rx="20" fill="var(--acc)"/>
+        <path d="M18 28h10l4 9 7-17 5 17 4-9h4" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="36" cy="54" r="7" fill="none" stroke="#fff" stroke-width="3.5"/>
+        <path d="M32 54h8M36 50v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1 style="font-size:30px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px">MedIQ</h1>
+    <p style="font-size:14px;color:var(--acc);font-weight:700;margin-bottom:6px">Медицинский интеллект</p>
+    <p style="color:var(--mut);font-size:15px;line-height:1.7;max-width:320px;margin:0 auto 28px">Умный трекер лабораторных анализов.<br/>AI интерпретирует результаты и формирует<br/>персональный медицинский репорт.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:32px">
+      ${["🩸 ОАК","⚗️ Биохимия","⚗ Гормоны","🛡️ Иммунология","🔬 Онкомаркёры","🟡 ОАМ","🤖 AI встроен","📋 Сводный репорт"].map(f=>`<span style="padding:6px 12px;border-radius:99px;font-size:12px;background:var(--surf);border:1px solid var(--brd);color:var(--mut);font-weight:600">${f}</span>`).join("")}
+    </div>
+    ${S.user?
+      `<button class="btn bp bw" id="b-start" style="max-width:300px;font-size:16px">Открыть →</button>`:
+      `<button class="btn bp bw" id="b-go-auth" style="max-width:300px;font-size:16px;margin-bottom:8px">🔐 Войти / Зарегистрироваться</button>
+      <div style="font-size:11px;color:var(--dim);margin-bottom:8px;max-width:280px;text-align:center">Синхронизация данных между устройствами</div>
+      <button class="btn bg" id="b-start" style="max-width:300px;font-size:13px;color:var(--mut)">Продолжить без аккаунта</button>`
+    }
+    <button class="btn bg" id="b-theme2" style="margin-top:10px;max-width:300px;width:100%">${S.theme==="light"?"🌙 Тёмная тема":"☀️ Светлая тема"}</button>
+    <p style="margin-top:20px;font-size:11px;color:var(--dim);line-height:1.6">⚕️ Только справочная информация. КП МЗ РК.<br/>Диагноз ставит исключительно врач.</p>
+  </div>`;
+}
+
+// ─── CREATE PROFILE ─────────────────────────────────────
+function bCreate(){
+  const p=S.prof||{};
+  return`<div style="padding:24px 16px;max-width:480px;margin:0 auto">
+    ${S.prof?`<button id="b-back" style="background:none;border:none;color:var(--mut);font-size:13px;cursor:pointer;margin-bottom:12px;display:flex;align-items:center;gap:4px;font-family:inherit">&#8592; Назад</button>`:""}
+    <h2 style="font-weight:900;font-size:22px;margin-bottom:6px">${S.prof?"Редактировать профиль":"Новый профиль"}</h2>
+    <p style="color:var(--mut);font-size:14px;margin-bottom:24px">Данные нужны для корректных референсных значений</p>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div>
+        <label class="lbl">Полное имя <span class="req">*</span></label>
+        <input id="f-name" placeholder="Иванов Иван Иванович" value="${p.name||""}"/>
+      </div>
+      <div class="frow">
+        <div>
+          <label class="lbl">Дата рождения <span class="req">*</span></label>
+          <input type="date" id="f-dob" value="${p.dob||""}"/>
+        </div>
+        <div>
+          <label class="lbl">Пол <span class="req">*</span></label>
+          <select id="f-sex">
+            <option value="М" ${(p.sex||"М")==="М"?"selected":""}>Мужской</option>
+            <option value="Ж" ${p.sex==="Ж"?"selected":""}>Женский</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <div>
+          <label class="lbl">Группа крови</label>
+          <select id="f-blood">
+            <option value="">Не указана</option>
+            ${["O(I) Rh+","O(I) Rh−","A(II) Rh+","A(II) Rh−","B(III) Rh+","B(III) Rh−","AB(IV) Rh+","AB(IV) Rh−"].map(b=>`<option ${p.blood===b?"selected":""}>${b}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Город</label>
+          <input id="f-city" placeholder="Астана" value="${p.city||""}"/>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Хронические заболевания, аллергии</label>
+        <textarea id="f-note" rows="2" placeholder="Гипертония, аллергия на пенициллин…">${p.note||""}</textarea>
+      </div>
+      <div id="f-err"></div>
+      <button class="btn bp bw" id="b-saveprof">Сохранить профиль →</button>
+      ${(()=>{
+        const hasKey=!!getStoredKey();
+        return `<div style="margin-top:20px;padding:14px 16px;border-radius:14px;border:1.5px dashed var(--brd);background:var(--alt)">
+          <div style="font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.5px;margin-bottom:8px">🔑 GOOGLE GEMINI API</div>
+          <div style="font-size:12px;color:var(--mut);margin-bottom:10px;line-height:1.6">
+            Статус: ${hasKey?'<span style="color:var(--saf);font-weight:700">✅ Ключ сохранён</span>':'<span style="color:var(--wrn);font-weight:700">⚠️ Не задан</span>'}
+          </div>
+          <label class="lbl" style="font-size:12px">Gemini API ключ</label>
+          <input type="password" id="f-devkey" placeholder="AIzaSy…" value="${getStoredKey()}"/>
+          <div style="font-size:11px;color:var(--dim);margin-top:6px">Бесплатно: <strong>aistudio.google.com</strong> → Get API Key</div>
+          <button class="btn bg" id="b-savedevkey" style="margin-top:10px;padding:9px 14px;font-size:12px">💾 Сохранить ключ</button>
+        </div>`;
+      })()}
+    </div>
+  </div>`;
+}
+
+// ─── HOME ───────────────────────────────────────────────
+function bHome(){
+  const p=S.prof;
+  if(!p)return`<div class="empty"><div style="font-size:44px;margin-bottom:16px">👤</div><p style="font-weight:700;margin-bottom:8px">Нет профиля</p><p style="font-size:13px;margin-bottom:20px">Создайте профиль для начала работы</p><button class="btn bp" id="b-tocreate">Создать профиль</button></div>`;
+  const total=Object.values(S.results).reduce((a,b)=>a+b.length,0);
+  const abn=getAbnormals();
+  return`<div style="padding:16px">
+    <!-- Profile card -->
+    <div class="card" style="padding:16px;margin-bottom:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 7%,transparent),color-mix(in srgb,var(--acc2) 5%,transparent));border-color:color-mix(in srgb,var(--acc) 20%,transparent)">
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+        <div style="width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--acc) 15%,transparent);border:2px solid color-mix(in srgb,var(--acc) 35%,transparent);display:flex;align-items:center;justify-content:center;color:var(--acc);font-weight:900;font-size:20px;flex-shrink:0">${p.name.charAt(0)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:900;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</div>
+          <div style="color:var(--mut);font-size:12px;margin-top:2px">${age(p.dob)} лет · ${p.sex==="М"?"Мужской":"Женский"}${p.blood?" · "+p.blood:""}${p.city?" · "+p.city:""}</div>
+        </div>
+      </div>
+      ${(()=>{
+        const filled=Object.keys(P).filter(id=>(S.results[id]||[]).length>0).length;
+        const total6=Object.keys(P).length;
+        const pct=Math.round(filled/total6*100);
+        const mots=["Начните с общего анализа крови 🩸","Хорошее начало! Добавьте биохимию 📊","Треть пути! Добавьте гормоны 🔬","Половина! Вы на верном пути 💪","Отличный прогресс! Почти готово 🎯","Почти полный профиль! ⭐","Полный медицинский профиль! 🏆"];
+        const mi=Math.min(Math.floor(pct/(100/6)),6);
+        const abn2=abn;
+        return '<div style="margin-bottom:12px">'
+          +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
+          +'<span style="font-size:12px;font-weight:700;color:var(--mut)">ПРОФИЛЬ ЗАПОЛНЕН</span>'
+          +'<span style="font-size:13px;font-weight:900;color:var(--acc)">'+filled+'/'+total6+' • '+pct+'%</span>'
+          +'</div>'
+          +'<div style="height:8px;background:var(--bg2);border-radius:99px;overflow:hidden">'
+          +'<div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:width .6s ease"></div>'
+          +'</div>'
+          +'<div style="font-size:11px;color:var(--mut);margin-top:6px">'+mots[mi]+'</div>'
+          +'</div>'
+          +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:2px">'
+          +'<div class="card2" style="text-align:center;padding:12px">'
+          +'<div class="mn" style="font-size:24px;font-weight:900;color:var(--acc)">'+filled+'</div>'
+          +'<div style="font-size:10px;color:var(--mut);margin-top:2px">Сдано панелей</div>'
+          +'</div>'
+          +'<div class="card2" style="text-align:center;padding:12px">'
+          +'<div class="mn" style="font-size:24px;font-weight:900;color:'+(abn2.length>0?"var(--dan)":"var(--saf)")+'">'+abn2.length+'</div>'
+          +'<div style="font-size:10px;color:var(--mut);margin-top:2px">Отклонений</div>'
+          +'</div></div>';
+      })()}
+      <button class="btn bg" id="b-editprof" style="margin-top:10px;padding:9px 16px;font-size:13px;width:100%">✏️ Редактировать профиль</button>
+      ${total>0?`<button class="btn bp bw" id="b-dorep" style="margin-top:12px">📋 Сводный AI-репорт</button>`:""}
+    </div>
+    <!-- Disclaimer -->
+    <div class="nt nw" style="margin-bottom:16px">ℹ️ Сроки актуальности по КП МЗ РК. Интерпретация носит <strong style="color:var(--txt)">справочный характер</strong>. Диагноз ставит только врач.</div>
+    <!-- Complaints/Symptoms -->
+    <div class="card" style="padding:14px;margin-bottom:16px">
+      <div style="font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.5px;margin-bottom:8px">💬 ЖАЛОБЫ И СИМПТОМЫ <span style="font-weight:600;color:var(--dim)">(необязательно)</span></div>
+      <textarea id="complaints-inp" rows="2" placeholder="Например: болит голова, усталость, плохой сон… Это учтётся в AI-репорте и сделает его точнее." style="font-size:13px;line-height:1.6;resize:none">${S.complaints||""}</textarea>
+      ${S.complaints?`<div style="font-size:11px;color:var(--saf);margin-top:5px;font-weight:600">✓ Учтено в репорте</div>`:""}
+    </div>
+    <!-- Expiry Alerts -->
+    ${(()=>{const alerts=getExpiryAlerts();if(!alerts.length)return"";return`
+    <div style="font-size:11px;font-weight:800;color:var(--dan);letter-spacing:.5px;margin-bottom:10px">⏰ ТРЕБУЮТ ОБНОВЛЕНИЯ</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">
+      ${alerts.map(a=>`
+      <div style="display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:13px;background:${a.st.bg};border:1px solid ${a.st.cl}30">
+        <span style="font-size:20px">${a.ic}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:13px">${a.pn}</div>
+          <div style="font-size:11px;color:var(--mut)">Сдан: ${a.date}</div>
+        </div>
+        <span style="font-size:11px;font-weight:700;color:${a.st.cl};text-align:right;flex-shrink:0">${a.st.label}</span>
+      </div>`).join("")}
+    </div>`;})()}
+    <!-- Abnormals -->
+    ${abn.length?`
+    <div style="font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.5px;margin-bottom:10px">ОТКЛОНЕНИЯ В ПОСЛЕДНИХ АНАЛИЗАХ</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">
+      ${abn.map(a=>`<div style="display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:13px;background:var(--surf);border:1px solid ${sc[a.s].br}">
+        <div style="width:30px;height:30px;border-radius:9px;background:${sc[a.s].bg};display:flex;align-items:center;justify-content:center;font-weight:700;color:${sc[a.s].cl};font-size:14px;flex-shrink:0">${sc[a.s].ic}</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.pmn}</div><div style="font-size:11px;color:var(--mut)">${a.ic} ${a.pn}</div></div>
+        <span class="mn" style="font-size:13px;font-weight:700;color:${sc[a.s].cl};flex-shrink:0">${a.val}</span>
+      </div>`).join("")}
+    </div>`:""}
+    <!-- Panels -->
+    <div style="font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.5px;margin-bottom:12px">ВЫБЕРИТЕ ВИД АНАЛИЗА</div>
+    <div class="pgrid">
+      ${Object.entries(P).map(([id,pn])=>{
+        const sess=S.results[id]||[];const last=sess.length?sess[sess.length-1]:null;
+        const abn2=last?last.entries.filter(e=>e.itp&&e.itp.s!=="norm").length:0;
+        const vCount=pn.pm.filter(pm=>vis(pm,p.sex)).length;
+        return`<button class="card" data-pn="${id}" style="text-align:left;padding:16px;border:1.5px solid var(--brd);border-radius:16px;background:var(--surf);cursor:pointer;transition:all .2s;width:100%">
+          <div style="font-size:26px;margin-bottom:8px">${pn.ic}</div>
+          <div style="font-weight:800;font-size:13px;margin-bottom:3px">${pn.n}</div>
+          <div style="font-size:11px;color:var(--mut);margin-bottom:10px;line-height:1.4">${pn.ds}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="bdg" style="background:color-mix(in srgb,${pn.cl} 12%,transparent);color:${pn.cl};border:1px solid color-mix(in srgb,${pn.cl} 20%,transparent)">${vCount} пок.</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+              <span style="font-size:11px;font-weight:700;color:${abn2>0?"var(--dan)":last?"var(--saf)":"var(--mut)"}">${abn2>0?"⚠️ "+abn2+" откл.":last?"✓ Норма":"—"}</span>
+              ${(()=>{if(!last)return"";const es=expiryStatus(last,id);if(!es)return"";return`<span style="font-size:10px;font-weight:700;color:${es.cl}">${es.s==="expired"?"⏰ Истёк":es.s==="critical"||es.s==="warn"?"⏳ "+es.label.replace("Истекает через ",""):"✓ "+es.days+" дн."}</span>`;})()}
+            </div>
+          </div>
+        </button>`;
+      }).join("")}
+      <!-- Genetic Portfolio - coming soon -->
+      <div style="text-align:left;padding:16px;border:2px dashed var(--brd);border-radius:16px;background:color-mix(in srgb,var(--acc2) 4%,transparent);opacity:.75;cursor:default">
+        <div style="font-size:26px;margin-bottom:8px">🧬</div>
+        <div style="font-weight:800;font-size:13px;margin-bottom:3px;color:var(--txt)">ДНК-профиль</div>
+        <div style="font-size:11px;color:var(--mut);margin-bottom:10px;line-height:1.4">Генетическое портфолио и полигенные риски</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="bdg" style="background:color-mix(in srgb,var(--acc2) 12%,transparent);color:var(--acc2);border:1px solid color-mix(in srgb,var(--acc2) 20%,transparent)">Скоро</span>
+          <span style="font-size:10px;color:var(--dim)">В разработке</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── LAB PANEL ──────────────────────────────────────────
+function bLab(){
+  const pn=P[S.pan];const p=S.prof;
+  if(!pn||!p)return`<div class="empty"><p>Выберите анализ</p></div>`;
+  const vp=pn.pm.filter(pm=>vis(pm,p.sex));
+  const itps=getInterps(S.pan,S.lvals,p.sex);
+  const hasVals=vp.some(pm=>S.lvals[pm.id]&&S.lvals[pm.id]!=="");
+  const sess=S.results[S.pan]||[];
+  const normC=Object.values(itps).filter(i=>i.s==="norm").length;
+  const highC=Object.values(itps).filter(i=>i.s==="high").length;
+  const lowC=Object.values(itps).filter(i=>i.s==="low").length;
+  return`<div style="padding:16px">
+    <div style="display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;margin-bottom:16px;background:color-mix(in srgb,${pn.cl} 7%,transparent);border:1.5px solid color-mix(in srgb,${pn.cl} 25%,transparent)">
+      <span style="font-size:30px">${pn.ic}</span>
+      <div style="flex:1">
+        <div style="font-weight:900;font-size:16px">${pn.fn}</div>
+        <div style="font-size:12px;color:var(--mut);margin-top:2px">${pn.ds}</div>
+      </div>
+      <button id="b-upload" class="btn" style="padding:9px 12px;font-size:12px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent);color:var(--acc);border-radius:10px;white-space:nowrap">🤖 Файл</button>
+    </div>
+    <div class="tabs" style="margin-bottom:16px">
+      <button class="tb ${S.ltab==="in"?"on":""}" data-lt="in">✏️ Ввод</button>
+      <button class="tb ${S.ltab==="res"?"on":""}" data-lt="res">📊 Расшифровка</button>
+      <button class="tb ${S.ltab==="hist"?"on":""}" data-lt="hist">📋 История (${sess.length})</button>
+    </div>
+    <div class="fu">
+      ${S.ltab==="in"?bLabIn(vp,itps,hasVals,p.sex):S.ltab==="res"?bLabRes(vp,itps,p.sex):bLabHist(sess,pn)}
+    </div>
+  </div>`;
+}
+
+function bLabIn(vp,itps,hasVals,sex){
+  return`
+    ${S.lflash?`<div class="nt nok" style="margin-bottom:14px">✅ ${S.lflash}</div>`:""}
+    <div style="margin-bottom:14px;padding:13px 16px;border-radius:14px;background:var(--surf);border:1.5px solid var(--brd);display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:180px">
+        <label class="lbl" style="margin-bottom:5px">📅 Дата сдачи анализа</label>
+        <input type="date" id="inp-date" value="${S.labDate||todayInput()}" style="font-size:14px;padding:9px 12px"/>
+      </div>
+      <div style="font-size:11px;color:var(--mut);line-height:1.6;min-width:160px">
+        🕐 Срок актуальности:<br/>
+        <strong style="color:var(--txt)">${VALIDITY[S.pan]?.days} дней</strong>
+        <span style="font-size:10px;display:block;margin-top:2px;color:var(--dim)">${VALIDITY[S.pan]?.note}</span>
+      </div>
+    </div>
+    <div class="nt ni2" style="margin-bottom:16px;font-size:13px">💡 Введите значения вручную или нажмите <strong>🤖 Файл</strong> — AI распознает из PDF/фото.</div>
+    ${vp.map(pm=>{
+      const[lo,hi]=sex==="М"?pm.rm:pm.rf;
+      const v=S.lvals[pm.id]||"";const itp=itps[pm.id];const cfg=itp?sc[itp.s]:null;
+      return`<div class="pm-card" style="margin-bottom:11px;padding:14px 16px;border-radius:14px;background:var(--surf);border:1.5px solid ${cfg?cfg.br:"var(--brd)"};transition:border-color .2s">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px;gap:8px">
+          <div><div style="font-weight:700;font-size:14px">${pm.n}</div><div style="font-size:11px;color:var(--mut);margin-top:2px">Норма: <span class="mn" style="color:var(--acc)">${lo}–${hi}${pm.u?" "+pm.u:""}</span></div></div>
+          <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">
+            ${cfg?`<span class="bdg" style="background:${cfg.bg};color:${cfg.cl}">${cfg.ic} ${cfg.lbl}</span>`:""}
+            ${pm.u?`<span class="bdg" style="background:var(--chip);color:var(--cht)">${pm.u}</span>`:""}
+          </div>
+        </div>
+        <input type="number" step="any" inputmode="decimal" data-pm="${pm.id}" class="li" value="${v}" placeholder="${lo}–${hi}"/>
+      </div>`;
+    }).join("")}
+    <button class="btn bp bw" id="b-analyze" ${!hasVals?"disabled":""} style="margin-top:4px">🔍 Интерпретировать результаты</button>
+  `;
+}
+
+function bLabRes(vp,itps,sex){
+  if(!S.lsub)return`<div class="empty"><div style="font-size:44px;margin-bottom:16px">📝</div><p style="font-weight:700;margin-bottom:8px">Результаты не введены</p><p style="font-size:13px">Введите значения или загрузите файл</p><br/><button class="btn bg" data-lt="in">← Ввести данные</button></div>`;
+  const normC=Object.values(itps).filter(i=>i.s==="norm").length;
+  const highC=Object.values(itps).filter(i=>i.s==="high").length;
+  const lowC=Object.values(itps).filter(i=>i.s==="low").length;
+  return`
+    ${(()=>{
+      const lastSess=(S.results[S.pan]||[]).slice(-1)[0];
+      if(!lastSess)return"";
+      const es=expiryStatus(lastSess,S.pan);
+      if(!es)return"";
+      const bgs={ok:"nok",warn:"nw",critical:"ner",expired:"ner"};
+      return`<div class="nt ${bgs[es.s]||"nw"}" style="margin-bottom:14px;font-size:13px">
+        ${es.s==="ok"?"✅":"⏰"} <strong>Актуальность результатов:</strong> ${es.label}
+        <span style="font-size:11px;color:var(--mut);display:block;margin-top:3px">${VALIDITY[S.pan]?.note}</span>
+      </div>`;
+    })()}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+      ${[["var(--saf)","✓",normC,"Норма"],["var(--acc)","↓",lowC,"Ниже"],["var(--dan)","↑",highC,"Выше"]].map(([c,i2,cnt,lbl])=>`
+      <div style="padding:12px;border-radius:12px;text-align:center;background:color-mix(in srgb,${c} 10%,transparent);border:1px solid color-mix(in srgb,${c} 20%,transparent)">
+        <div class="mn" style="font-size:20px;font-weight:900;color:${c}">${i2} ${cnt}</div>
+        <div style="font-size:10px;color:var(--mut);margin-top:3px">${lbl}</div>
+      </div>`).join("")}
+    </div>
+    ${vp.map(pm=>{
+      const v=S.lvals[pm.id];if(!v||v==="")return"";
+      const itp=itps[pm.id];if(!itp)return"";
+      const cfg=sc[itp.s];const pv=parseFloat(v);
+      const[lo,hi]=sex==="М"?pm.rm:pm.rf;const pct=barPct(pv,lo,hi);
+      return`<div style="border-radius:16px;overflow:hidden;margin-bottom:12px;border:1.5px solid ${cfg.br};background:var(--surf)">
+        <div style="padding:12px 16px;background:color-mix(in srgb,${cfg.cl} 6%,transparent);border-bottom:1px solid color-mix(in srgb,${cfg.cl} 15%,transparent);display:flex;gap:10px;align-items:center">
+          <div style="width:34px;height:34px;border-radius:10px;background:${cfg.bg};display:flex;align-items:center;justify-content:center;font-weight:900;color:${cfg.cl};font-size:16px;flex-shrink:0">${cfg.ic}</div>
+          <div style="flex:1"><div style="font-weight:800;font-size:14px">${pm.n}</div><div style="font-size:11px;color:var(--mut)">Норма: <span class="mn">${lo}–${hi}${pm.u?" "+pm.u:""}</span></div></div>
+          <div style="text-align:right;flex-shrink:0"><div class="mn" style="font-size:22px;font-weight:900;color:${cfg.cl};line-height:1">${v}</div><div style="font-size:11px;color:var(--mut)">${pm.u}</div></div>
+        </div>
+        <div class="rbw" style="padding:10px 16px 0">
+          <div class="rbt"><div class="rbn"></div><div class="rbd" style="left:${pct}%;background:${cfg.cl};box-shadow:0 0 8px ${cfg.cl}60"></div></div>
+          <div class="rbl"><span>↓ ${lo}</span><span>${hi} ↑</span></div>
+        </div>
+        <div style="padding:10px 16px 14px;font-size:13px;line-height:1.72"><span style="font-weight:700;color:${cfg.cl}">${cfg.lbl}. </span>${itp.t}</div>
+      </div>`;
+    }).join("")}
+    <div class="nt nw" style="margin-top:8px;font-size:12px">⚠️ Расшифровка носит <strong style="color:var(--txt)">исключительно информационный характер</strong>. Диагноз ставит только врач.</div>
+  `;
+}
+
+function bLabHist(sess,pn){
+  if(!sess.length)return`<div class="empty"><div style="font-size:44px;margin-bottom:16px">📋</div><p>История пустая</p></div>`;
+
+  // Build mini sparkline for each param that has ≥2 data points
+  function sparkline(paramId){
+    const pts=sess.map(s=>{const e=s.entries.find(x=>x.pid===paramId);return e?parseFloat(e.val):null;}).filter(v=>v!==null);
+    if(pts.length<2)return"";
+    const W=80,H=28,pad=2;
+    const mn=Math.min(...pts),mx=Math.max(...pts);
+    const range=mx-mn||1;
+    const xs=pts.map((_,i)=>pad+(W-pad*2)*i/(pts.length-1));
+    const ys=pts.map(v=>H-pad-(H-pad*2)*(v-mn)/range);
+    const path=xs.map((x,i)=>(i===0?"M":"L")+x.toFixed(1)+","+ys[i].toFixed(1)).join(" ");
+    const lastY=ys[ys.length-1],lastX=xs[xs.length-1];
+    return`<svg width="${W}" height="${H}" style="display:block;opacity:.7">
+      <path d="${path}" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="2.5" fill="var(--acc)"/>
+    </svg>`;
+  }
+
+  return[...sess].reverse().map((s,ri)=>{
+    const realIdx=sess.length-1-ri; // index in original array for delete
+    return`
+    <div style="border-radius:14px;border:1px solid var(--brd);overflow:hidden;margin-bottom:12px">
+      <div style="padding:11px 16px;background:var(--bg2);border-bottom:1px solid var(--brd)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span style="font-weight:700;font-size:14px">📅 ${s.date}</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="bdg" style="background:var(--chip);color:var(--cht)">${s.entries.length} пок.${s.source==="ai-upload"?" · 🤖 AI":""}</span>
+            <button data-del-pan="${pn.id}" data-del-idx="${realIdx}" style="width:26px;height:26px;border-radius:8px;border:1px solid color-mix(in srgb,var(--dan) 30%,transparent);background:color-mix(in srgb,var(--dan) 8%,transparent);color:var(--dan);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0" title="Удалить">🗑</button>
+          </div>
+        </div>
+        ${(()=>{const es=expiryStatus(s,pn.id);if(!es)return"";return`<div style="font-size:11px;font-weight:600;color:${es.cl}">${es.s==="ok"?"✓ Актуален ещё "+es.days+" дн.":es.label} · Срок: ${VALIDITY[pn.id]?.days} дн.</div>`;})()}
+      </div>
+      <div style="padding:12px 16px">
+        ${s.entries.map((e,ei)=>{
+          const pm=pn.pm.find(x=>x.id===e.pid);if(!pm)return"";
+          const cfg=sc[e.itp?.s||"norm"];
+          const spark=sparkline(e.pid);
+          return`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:${ei<s.entries.length-1?"1px solid var(--brd)":"none"}">
+            <span style="color:${cfg.cl};font-weight:700;font-size:12px;width:12px;flex-shrink:0">${cfg.ic}</span>
+            <span style="flex:1;font-size:13px">${pm.n}</span>
+            ${spark?`<div style="flex-shrink:0">${spark}</div>`:""}
+            <span class="mn" style="font-size:13px;font-weight:700;color:${cfg.cl};flex-shrink:0">${e.val} ${pm.u}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`}).join("");
+}
+
+// ─── REPORT PAGE ────────────────────────────────────────
+function bRep(){
+  if(S.repLoad)return`<div style="padding:60px 20px;text-align:center"><div class="sp" style="margin-bottom:20px"></div><div style="font-weight:700;font-size:16px;margin-bottom:8px">AI составляет репорт…</div><div style="color:var(--mut);font-size:13px">Анализируем все результаты и ищем взаимосвязи</div></div>`;
+  if(!S.repData)return`<div class="empty"><div style="font-size:44px;margin-bottom:16px">📋</div><p style="font-weight:700;margin-bottom:8px">Нет данных для репорта</p><p style="font-size:13px;margin-bottom:20px">Введите хотя бы один анализ</p>${S.prof&&Object.keys(S.results).length?`<button class="btn bp" id="b-dorep">Генерировать репорт</button>`:""}</div>`;
+  const pids=Object.keys(S.repData.panels||{}).filter(id=>P[id]);
+  const tabs=[{k:"general",l:"📋 Общий"},{k:"pri",l:"⚠️ Приоритеты"},...pids.map(id=>({k:id,l:`${P[id]?.ic} ${P[id]?.n}`}))];
+  let content="";
+  if(S.repTab==="general"){content=`<div style="font-size:14px;line-height:1.85;padding:16px;border-radius:14px;background:color-mix(in srgb,var(--acc) 5%,transparent);border:1px solid color-mix(in srgb,var(--acc) 18%,transparent)">${S.repData.general}</div><div class="nt nw" style="margin-top:14px;font-size:12px">⚠️ Репорт носит <strong style="color:var(--txt)">исключительно информационный характер</strong> и не является диагнозом.</div>`;}
+  else if(S.repTab==="pri"){content=`<div style="font-weight:800;font-size:15px;margin-bottom:12px">На что обратить внимание:</div>${(S.repData.priorities||[]).map((p,i)=>`<div class="pri"><div style="width:24px;height:24px;border-radius:50%;background:var(--dan);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">${i+1}</div><div style="font-size:14px;line-height:1.65">${p}</div></div>`).join("")}${(S.repData.recommendations||[]).length?`<div style="font-weight:800;font-size:15px;margin:16px 0 12px">Рекомендации:</div>${(S.repData.recommendations||[]).map(r=>`<div class="rec"><span style="color:var(--saf);font-weight:700">✓</span><div style="font-size:14px;line-height:1.65">${r}</div></div>`).join("")}`:""}`;
+  }else{const pnl=P[S.repTab];content=`<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><span style="font-size:24px">${pnl?.ic}</span><span style="font-weight:900;font-size:17px">${pnl?.fn}</span></div><div style="font-size:14px;line-height:1.85;padding:16px;border-radius:14px;background:var(--alt);border:1px solid var(--brd)">${S.repData.panels[S.repTab]||"—"}</div>`;}
+  return`<div style="padding:16px">
+    <div class="card" style="padding:16px;margin-bottom:16px;background:color-mix(in srgb,var(--acc) 5%,transparent);border-color:color-mix(in srgb,var(--acc) 20%,transparent)">
+      <div style="font-weight:900;font-size:18px;margin-bottom:4px">📋 Медицинский репорт</div>
+      <div style="font-size:13px;color:var(--mut)">${S.prof?.name} · ${age(S.prof?.dob)} лет</div>
+      <button class="btn bg" id="b-dorep" style="margin-top:12px;padding:9px 16px;font-size:13px">🔄 Обновить репорт</button>
+    </div>
+    <div style="overflow-x:auto;display:flex;gap:4px;padding-bottom:8px;margin-bottom:16px">
+      ${tabs.map(t=>`<button class="rep-tb" data-rt="${t.k}" style="padding:8px 12px;border-radius:10px;border:${S.repTab===t.k?"1px solid var(--brd)":"1px solid transparent"};font-family:'Nunito',sans-serif;font-size:12px;font-weight:${S.repTab===t.k?800:600};white-space:nowrap;background:${S.repTab===t.k?"var(--surf)":"transparent"};color:${S.repTab===t.k?"var(--acc)":"var(--mut)"};cursor:pointer;box-shadow:${S.repTab===t.k?"var(--sh)":"none"}">${t.l}</button>`).join("")}
+    </div>
+    <div class="fu">${content}</div>
+  </div>`;
+}
+
+// ─── UPLOAD MODAL ───────────────────────────────────────
+function bUpModal(){
+  let body="";
+  if(S.upStage==="idle"){
+    body=`<div class="uz" id="uz"><div style="font-size:44px;margin-bottom:12px">📎</div><div style="font-weight:700;font-size:15px;margin-bottom:8px">Перетащите файл или нажмите</div><div style="font-size:13px;color:var(--mut);line-height:1.6">Результаты анализов в любом формате</div><div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">${[["PDF","var(--dan)"],["JPG","#0891b2"],["PNG","var(--saf)"],["TXT","var(--acc2)"]].map(([f,c])=>`<span class="bdg" style="background:color-mix(in srgb,${c} 12%,transparent);color:${c}">${f}</span>`).join("")}</div></div>
+    <input type="file" id="fi" accept=".pdf,image/*,.txt,.csv" style="display:none"/>
+    <div class="nt ni2" style="margin-top:12px;font-size:12px">🔒 Файл обрабатывается через Google Gemini AI. Данные не сохраняются.</div>`;
+  }else if(S.upStage==="load"){
+    body=`<div style="text-align:center;padding:30px 20px"><div class="sp" style="margin-bottom:16px"></div><div style="font-weight:700;font-size:15px;margin-bottom:8px">AI анализирует документ…</div><div style="font-size:13px;color:var(--mut)">Обычно 5–15 секунд</div></div>`;
+  }else if(S.upStage==="done"&&S.upParsed){
+    const found=S.upParsed.extracted.filter(x=>x.panelId===S.pan);
+    body=`<div class="nt nok" style="margin-bottom:14px">✅ Найдено ${found.length} показателей из ${P[S.pan]?.n}</div>
+    <div style="font-size:13px;color:var(--mut);margin-bottom:14px">Нажмите <strong style="color:var(--txt)">Применить</strong> чтобы заполнить форму:</div>
+    <div style="max-height:220px;overflow-y:auto;border:1px solid var(--brd);border-radius:12px;margin-bottom:14px">
+      ${found.map(x=>{const pm=P[S.pan]?.pm.find(p=>p.id===x.paramId);return pm?`<div style="padding:10px 14px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center;font-size:13px"><span>${pm.n}</span><span class="mn" style="font-weight:700;color:var(--acc)">${x.value} ${pm.u}</span></div>`:"";}).join("")}
+    </div>
+    ${S.upParsed.labDate?`<div style="font-size:12px;color:var(--mut);margin-bottom:10px">📅 Дата: ${S.upParsed.labDate}</div>`:""}
+    ${S.upParsed.labName?`<div style="font-size:12px;color:var(--mut);margin-bottom:10px">🏥 Лаборатория: ${S.upParsed.labName}</div>`:""}
+    <button class="btn bp bw" id="b-apply">Применить ${found.length} показателей</button>`;
+  }else if(S.upStage==="err"){
+    body=`<div class="nt ner" style="margin-bottom:14px">❌ ${S.upErr}</div><button class="btn bg bw" id="b-retry">Попробовать снова</button>`;
+  }
+  return`<div class="ov" id="up-ov">
+    <div class="mdl">
+      <div class="han"></div>
+      <div class="mh"><div style="font-weight:900;font-size:17px">🤖 AI-парсинг файла</div><button class="ibtn" id="b-upclose">×</button></div>
+      <div class="mb">${body}</div>
+    </div>
+  </div>`;
+}
+
+// ─── REPORT MODAL (inline on page now) ─────────────────
+function bRepModal(){return"";}// Report is now a full page view
+
+// ═══════════════════════════════════════════════════════
+// EVENT BINDING
+// ═══════════════════════════════════════════════════════
+const $=id=>document.getElementById(id);
+const on=(id,fn)=>{const el=$(id);if(el)el.addEventListener("click",fn);};
+const onAll=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>el.addEventListener("click",fn));
+
+// ═══════════════════════════════════════════════════════
+// SUPABASE CONFIG
+// Замените эти значения на свои из Supabase → Settings → API
+// ═══════════════════════════════════════════════════════
+// ⚠️ Supabase anon key is safe to expose (protected by RLS)
+// ⚠️ Gemini key: set GEMINI_API_KEY in Netlify env vars for production
+const _SB_URL = "https://vhohxogrxazzxhhbhgsc.supabase.co";
+const _SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZob2h4b2dyeGF6enhoaGJoZ3NjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5NzgzOTcsImV4cCI6MjA4ODU1NDM5N30.APkQ85LKrqeCReaUJ3NB9HrZw_Ob62sUl2GmqQPksb8";
+const _GEMINI_KEY_DEFAULT = "AIzaSyAjRhmTTlkDQhU5YuVUfADytJ3xddbwkxE";
+let _sb = null;
+
+function sbInit(){
+  const url = ls("mediq_sb_url","") || _SB_URL;
+  const key = ls("mediq_sb_key","") || _SB_KEY;
+  if(url && key && window.supabase){
+    try{ _sb = window.supabase.createClient(url, key); return true; }catch{ return false; }
+  }
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════
+// RATE LIMITER — очередь запросов, максимум 1 каждые 4.5с
+// ═══════════════════════════════════════════════════════
+const _aiQueue = [];
+let _aiRunning = false;
+let _aiLastCall = 0;
+const AI_GAP_MS = 4500; // 4.5s между запросами = ~13/мин (запас от лимита 15)
+
+// Замена callAI — все вызовы через очередь
+async function callAI(sys, msgs, max = 4096){
+  return new Promise((res, rej) => {
+    _aiQueue.push({sys, msgs, max, res, rej});
+    _processAIQueue();
+  });
+}
+
+let _waitInterval = null;
+async function _processAIQueue(){
+  if(_aiRunning || !_aiQueue.length) return;
+  _aiRunning = true;
+  while(_aiQueue.length){
+    const job = _aiQueue.shift();
+    const wait = Math.max(0, AI_GAP_MS - (Date.now() - _aiLastCall));
+    if(wait > 0){
+      // Show countdown
+      let secs = Math.ceil(wait/1000);
+      S.aiWait = secs;
+      render();
+      if(_waitInterval) clearInterval(_waitInterval);
+      _waitInterval = setInterval(()=>{
+        S.aiWait = Math.max(0, S.aiWait - 1);
+        render();
+        if(S.aiWait <= 0) clearInterval(_waitInterval);
+      }, 1000);
+      await new Promise(r => setTimeout(r, wait));
+      S.aiWait = 0;
+    }
+    _aiLastCall = Date.now();
+    try{
+      const result = await _callAIRaw(job.sys, job.msgs, job.max);
+      job.res(result);
+    } catch(e){
+      if(e.status === 429 || (e.message && (e.message.includes("429") || e.message === "RATE_LIMITED"))){
+        // Rate limited by Google — wait 60s and re-queue
+        let secs = 60;
+        S.aiWait = secs;
+        render();
+        if(_waitInterval) clearInterval(_waitInterval);
+        _waitInterval = setInterval(()=>{
+          S.aiWait = Math.max(0, S.aiWait - 1);
+          render();
+          if(S.aiWait <= 0) clearInterval(_waitInterval);
+        }, 1000);
+        await new Promise(r => setTimeout(r, 60000));
+        S.aiWait = 0;
+        _aiQueue.unshift(job); // re-queue
+      } else {
+        job.rej(e);
+      }
+    }
+  }
+  _aiRunning = false;
+}
+
+function bind(){
+  on("b-theme",()=>{S.theme=S.theme==="light"?"dark":"light";lss("gp_theme",S.theme);render();});
+  on("b-theme2",()=>{S.theme=S.theme==="light"?"dark":"light";lss("gp_theme",S.theme);render();});
+  on("b-back",()=>{ const dest=S.view==="create"&&!S.prof?"welcome":"home"; S.view=dest; S.lflash=""; render(); });
+  on("b-start",()=>{S.view=S.prof?"home":"create";render();});
+  on("b-saveprof",()=>saveProf());
+  // Enter key in profile form triggers save
+  document.querySelectorAll("#f-name,#f-dob,#f-city").forEach(el=>{
+    el.addEventListener("keydown",e=>{ if(e.key==="Enter") saveProf(); });
+  });
+  on("b-tocreate",()=>{S.view="create";render();});
+  on("b-editprof",()=>{S.view="create";render();});
+  on("b-dorep",()=>doReport());
+  // nav
+  onAll("[data-nv]",e=>{
+    const v=e.currentTarget.dataset.nv;
+    if(v==="lab"){
+      if(!S.pan) S.pan=Object.keys(P)[0];
+      if(S.view!=="lab") S.ltab="in"; // only reset tab when coming from elsewhere
+    }
+    if(v==="rep"&&!S.repData&&Object.values(S.results).some(s=>s.length)) doReport();
+    else{S.view=v;render();}
+  });
+  // panel cards
+  onAll("[data-pn]",e=>{S.pan=e.currentTarget.dataset.pn;S.lvals={};S.lsub=false;S.ltab="in";S.lflash="";S.labDate="";S.view="lab";render();});
+  // lab tabs
+  onAll("[data-lt]",e=>{S.ltab=e.currentTarget.dataset.lt;render();});
+  // lab inputs
+  // Use 'input' event (not click) so firing on every keystroke; no render() to avoid focus loss
+  document.querySelectorAll(".li").forEach(el => el.addEventListener("input", e => {
+    S.lvals[e.target.dataset.pm] = e.target.value;
+    // Update border color inline without re-rendering entire DOM
+    const itps = getInterps(S.pan, S.lvals, S.prof?.sex||"М");
+    const cfg = itps[e.target.dataset.pm];
+    const card = e.target.closest(".pm-card");
+    if(card) card.style.borderColor = cfg ? sc[cfg.s].br : "var(--brd)";
+    // Enable/disable analyze button inline
+    const btn = document.getElementById("b-analyze");
+    if(btn) btn.disabled = !Object.values(S.lvals).some(v=>v&&v!=="");
+  }));
+  // date input handled by delegated listener (registered once outside bind)
+  on("b-analyze",()=>{
+    const pn=P[S.pan];const p=S.prof;if(!pn||!p)return;
+    const vp=pn.pm.filter(pm=>vis(pm,p.sex));
+    const entries=vp.filter(pm=>S.lvals[pm.id]&&S.lvals[pm.id]!=="").map(pm=>({pid:pm.id,val:S.lvals[pm.id],itp:interp(pm,S.lvals[pm.id],p.sex)}));
+    if(!entries.length)return;
+    const rawDate=S.labDate?dateInputToDisplay(S.labDate):today();
+    const sess={date:rawDate,entries,source:"manual"};
+    const cur=S.results[S.pan]||[];S.results[S.pan]=[...cur,sess];lss("gp_res",S.results);
+    dbSave();
+    S.lsub=true;S.ltab="res";render();
+  });
+  // upload
+  on("b-upload",()=>{S.upOpen=true;S.upStage="idle";S.upParsed=null;S.upErr="";render();});
+  on("b-upclose",()=>{S.upOpen=false;if(S.upStage==="load")S.upStage="idle";render();});
+  on("up-ov",e=>{if(e.target.id==="up-ov"){S.upOpen=false;if(S.upStage==="load")S.upStage="idle";render();}});
+  const uz=$("uz");if(uz){
+    uz.addEventListener("click",()=>$("fi")?.click());
+    uz.addEventListener("dragover",e=>{e.preventDefault();uz.classList.add("dg");});
+    uz.addEventListener("dragleave",()=>uz.classList.remove("dg"));
+    uz.addEventListener("drop",e=>{e.preventDefault();uz.classList.remove("dg");const f=e.dataTransfer.files[0];if(f)doFile(f);});
+  }
+  const fi=$("fi");if(fi)fi.addEventListener("change",()=>{if(fi.files[0])doFile(fi.files[0]);});
+  on("b-apply",()=>{
+    if(!S.upParsed)return;
+    S.upParsed.extracted.filter(x=>x.panelId===S.pan).forEach(x=>{S.lvals[x.paramId]=x.value;});
+    if(S.upParsed.labDate){const inp=displayToDateInput(S.upParsed.labDate);if(inp)S.labDate=inp;}
+    const pn=P[S.pan];const p=S.prof;if(!pn||!p)return;
+    const vp=pn.pm.filter(pm=>vis(pm,p.sex));
+    const entries=vp.filter(pm=>S.lvals[pm.id]&&S.lvals[pm.id]!=="").map(pm=>({pid:pm.id,val:S.lvals[pm.id],itp:interp(pm,S.lvals[pm.id],p.sex)}));
+    if(entries.length){const rawDate=S.labDate?dateInputToDisplay(S.labDate):today();const sess={date:rawDate,entries,source:"ai-upload"};const cur=S.results[S.pan]||[];S.results[S.pan]=[...cur,sess];lss("gp_res",S.results);dbSave();}
+    S.upOpen=false;S.lsub=true;S.ltab="res";S.lflash=`AI распознал ${S.upParsed.extracted.filter(x=>x.panelId===S.pan).length} показателей`;render();
+  });
+  on("b-retry",()=>{S.upStage="idle";render();});
+  // report tabs
+  onAll(".rep-tb",e=>{S.repTab=e.currentTarget.dataset.rt;render();});
+  // install
+  on("b-install",async()=>{if(S.installEvt){await S.installEvt.prompt();S.showInstall=false;render();}});
+  on("km-save",()=>{
+    const v=(document.getElementById("km-inp")?.value||"").trim();
+    const err=document.getElementById("km-err");
+    if(!v||v.length<10){
+      if(err)err.innerHTML=`<div class="nt ner" style="margin-bottom:10px">Введите API ключ (AIzaSy…)</div>`;
+      return;
+    }
+    setStoredKey(v);
+    S.keyModalOpen=false;
+    if(S._keyCallback){const cb=S._keyCallback;S._keyCallback=null;cb();}
+    else render();
+  });
+  on("km-cancel",()=>{S.keyModalOpen=false;S._keyCallback=null;render();});
+  on("b-install-x",()=>{S.showInstall=false;render();});
+
+  // Complaints textarea — save on input without re-render
+  document.querySelectorAll("#complaints-inp").forEach(el=>{
+    el.addEventListener("input",e=>{
+      S.complaints=e.target.value;
+      lss("gp_complaints",S.complaints);
+      dbSave();
+      // Show/hide confirmation inline
+      const conf=el.nextElementSibling;
+      if(conf&&conf.style!==undefined){
+        conf.style.display=S.complaints?"block":"none";
+      }
+    });
+  });
+
+  // Delete session — delegated on document
+  document.querySelectorAll("[data-del-pan]").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      e.stopPropagation();
+      const pan=btn.dataset.delPan;
+      const idx=parseInt(btn.dataset.delIdx);
+      if(!pan||isNaN(idx))return;
+      if(!confirm("Удалить эту запись анализа?"))return;
+      const sess=S.results[pan]||[];
+      sess.splice(idx,1);
+      if(!sess.length)delete S.results[pan];
+      else S.results[pan]=sess;
+      lss("gp_res",S.results);
+      dbSave();
+      render();
+    });
+  });
+
+  // ── AUTH ────────────────────────────────────────────
+  on("b-go-auth",()=>{ S.view="auth"; S.authErr=""; render(); });
+  on("b-go-auth-hdr",()=>{ S.view="auth"; S.authErr=""; render(); });
+  on("b-auth-back",()=>{ S.view="welcome"; render(); });
+  on("b-auth-login",()=>{ S.authTab="login"; S.authErr=""; render(); });
+  on("b-auth-reg",()=>{ S.authTab="register"; S.authErr=""; render(); });
+  on("b-auth-login2",()=>{ S.authTab="login"; S.authErr=""; render(); });
+  on("b-auth-reg2",()=>{ S.authTab="register"; S.authErr=""; render(); });
+  on("b-goto-setup",()=>{ S.view="setup"; render(); });
+  on("b-logout",()=>{ if(confirm("Выйти из аккаунта?")) authSignOut(); });
+  on("b-setup-back",()=>{ S.view="auth"; render(); });
+  on("b-setup-save",()=>{
+    const url=(document.getElementById("sb-url")?.value||"").trim();
+    const key=(document.getElementById("sb-key")?.value||"").trim();
+    const err=document.getElementById("setup-err");
+    if(!url||!url.startsWith("https://")){if(err)err.innerHTML=`<div class="nt ner" style="margin-bottom:10px">Введите корректный URL</div>`;return;}
+    if(!key||key.length<20){if(err)err.innerHTML=`<div class="nt ner" style="margin-bottom:10px">Введите корректный ключ</div>`;return;}
+    lss("mediq_sb_url",url); lss("mediq_sb_key",key);
+    sbInit();
+    S.view="auth"; S.authErr=""; render();
+  });
+  // Enter key submits auth form
+  document.querySelectorAll("#auth-email,#auth-pass,#auth-pass2").forEach(el=>{
+    if(el) el.addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("b-auth-submit")?.click(); });
+  });
+  on("b-auth-submit",async()=>{
+    const email=(document.getElementById("auth-email")?.value||"").trim().toLowerCase();
+    const pass=document.getElementById("auth-pass")?.value||"";
+    const pass2=document.getElementById("auth-pass2")?.value||"";
+    if(!email||!pass){ S.authErr="Заполните все поля"; render(); return; }
+    if(!_sb){ S.view="setup"; render(); return; }
+    if(S.authTab==="register"){
+      if(pass.length<6){ S.authErr="Пароль минимум 6 символов"; render(); return; }
+      if(pass!==pass2){ S.authErr="Пароли не совпадают"; render(); return; }
+    }
+    S.authLoad=true; S.authErr=""; render();
+    try{
+      let user;
+      if(S.authTab==="login"){
+        user = await authSignIn(email, pass);
+        S.user = user;
+        S.authLoad = false;
+        await dbLoad();
+        S.view = S.prof ? "home" : "create";
+        render();
+      } else {
+        user = await authSignUp(email, pass);
+        S.authLoad = false;
+        if(user && !user.email_confirmed_at && !user.confirmed_at){
+          // Email confirmation required
+          S.authErr = "✅ Письмо отправлено на " + email + ". Подтвердите email и войдите.";
+          S.authTab = "login";
+          render();
+        } else {
+          // Auto-confirmed (disabled email verification in Supabase)
+          S.user = user;
+          S.view = S.prof ? "home" : "create";
+          render();
+        }
+      }
+    }catch(e){
+      S.authErr=e.message;
+      S.authLoad=false;
+      render();
+    }
+  });
+
+  on("b-savedevkey",()=>{
+    const v=(document.getElementById("f-devkey")?.value||"").trim();
+    setStoredKey(v);
+    const msg=document.getElementById("f-err");
+    if(msg) msg.innerHTML=v
+      ? `<div class="nt nok" style="margin-top:8px">✅ Ключ сохранён — AI-функции активны</div>`
+      : `<div class="nt nw" style="margin-top:8px">Ключ удалён</div>`;
+  });
+}
+
+function saveProf(){
+  const name=($("f-name")?.value||"").trim();
+  const dob=$("f-dob")?.value||"";
+  const sex=$("f-sex")?.value||"М";
+  const blood=$("f-blood")?.value||"";
+  const city=($("f-city")?.value||"").trim();
+  const note=($("f-note")?.value||"").trim();
+  const err=$("f-err");
+  if(!name){if(err)err.innerHTML=`<div class="nt ner">Введите имя</div>`;return;}
+  if(!dob){if(err)err.innerHTML=`<div class="nt ner">Введите дату рождения</div>`;return;}
+  // Preserve id and createdAt when editing existing profile
+  const existingId=S.prof?.id||Date.now();
+  const existingCreated=S.prof?.createdAt||today();
+  S.prof={id:existingId,name,dob,sex,blood,city,note,createdAt:existingCreated};
+  lss("gp_prof",S.prof);
+  dbSave();
+  S.view="home";render();
+}
+
+async function doFile(file){
+  if(!file)return;
+  S.upStage="load";render();
+  try{
+    let content;
+    const ext=file.name.split(".").pop().toLowerCase();
+    if(ext==="txt"||ext==="csv"){
+      const text=await file.text();
+      content=[{type:"text",text:`Лабораторный анализ:\n\n${text}`}];
+    }else if(ext==="pdf"){
+      const b64=await toB64(file);
+      // Check approximate size (base64 is ~33% larger than binary)
+      // Gemini inline limit is 20MB; warn if close
+      if(b64.length > 15000000) throw new Error("PDF слишком большой (>10 МБ). Сожмите файл или сделайте скриншот страницы с анализами.");
+      content=[{type:"document",source:{type:"base64",media_type:"application/pdf",data:b64}},{type:"text",text:"Это бланк медицинских лабораторных анализов. Прочитай все числовые показатели."}];
+    }else{
+      const b64=await toB64(file);
+      content=[{type:"image",source:{type:"base64",media_type:file.type||"image/jpeg",data:b64}},{type:"text",text:"Это фото бланка медицинского анализа. Прочитай и извлеки все числовые показатели."}];
+    }
+    S.upParsed=await aiParse(content);S.upStage="done";
+  }catch(e){S.upErr=e.message||"Ошибка при анализе файла";S.upStage="err";}
+  render();
+}
+
+// Safe base64 encoding — avoids "Maximum call stack size exceeded"
+// caused by btoa(String.fromCharCode(...largeArray))
+function toB64(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const result=reader.result;
+      // result is "data:mime/type;base64,XXXX" — strip the prefix
+      const comma=result.indexOf(",");
+      resolve(comma>=0?result.slice(comma+1):result);
+    };
+    reader.onerror=()=>reject(new Error("Не удалось прочитать файл"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function doReport(){
+  if(!S.prof){S.view="create";render();return;}
+  S.repLoad=true;S.repData=null;S.view="rep";render();
+  try{
+    const pr=Object.entries(S.results).filter(([,sess])=>sess.length>0).map(([pid,sess])=>{const last=sess[sess.length-1];return{pid,date:last.date,entries:last.entries};});
+    S.repData=await aiReport(pr);S.repTab="general";
+  }catch(e){
+    const msg = e.message || "Неизвестная ошибка";
+    S.repData={general:"❌ " + msg, panels:{}, priorities:[], recommendations:[]};
+  }
+  S.repLoad=false; render();
+}
+
+// ═══════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════
+(async()=>{
+  // Wait for Supabase CDN to load (up to 3s)
+  let sbWait = 0;
+  while(!window.supabase && sbWait < 30){ await new Promise(r=>setTimeout(r,100)); sbWait++; }
+  // Init Supabase
+  if(sbInit()){
+    try{
+      const {data:{session}} = await _sb.auth.getSession();
+      if(session?.user){
+        S.user = session.user;
+        await dbLoad();
+        S.view = S.prof ? "home" : "create";
+      }
+      // Listen for auth state changes
+      _sb.auth.onAuthStateChange((event, session)=>{
+        if(event==="SIGNED_IN" && session?.user){
+          S.user = session.user;
+        } else if(event==="SIGNED_OUT"){
+          S.user = null;
+        }
+      });
+    }catch(e){ console.warn("Supabase session check failed:",e); }
+  }
+  render();
+})();
+
+// ── One-time global delegated listeners (NOT inside bind/render) ──
+document.addEventListener("change", e => {
+  if(e.target.id === "inp-date") { S.labDate = e.target.value; }
+});
+document.addEventListener("input", e => {
+  // f-* profile fields — no action needed (read on save)
+});
+</script>
+</body>
+</html>
